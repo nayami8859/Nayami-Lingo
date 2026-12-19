@@ -1,0 +1,2149 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf2f6">
+  <meta name="description" content="Nayami Lingo — a private, offline-first vocabulary learning archive.">
+  <title>Nayami Lingo — 词汇档案</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #edf2f6;
+      --surface: #ffffff;
+      --surface-2: #f5f8fa;
+      --surface-3: #e7eef4;
+      --ink: #172c40;
+      --muted: #566b7f;
+      --faint: #73869a;
+      --line: rgba(31, 55, 77, .13);
+      --line-strong: rgba(31, 55, 77, .22);
+      --accent: #3b6398;
+      --accent-hover: #2f527f;
+      --accent-soft: #e2ebf5;
+      --accent-ink: #254b78;
+      --brass: #9a7036;
+      --brass-soft: #f3eadb;
+      --correct: #315f91;
+      --correct-soft: #e5eef7;
+      --incorrect: #89632d;
+      --incorrect-soft: #f4ecdf;
+      --danger: #805b44;
+      --danger-soft: #f3ebe4;
+      --hero: #dfe8f0;
+      --hero-deep: #cad8e5;
+      --input: #ffffff;
+      --shadow: 0 2px 5px rgba(29, 51, 71, .045), 0 16px 38px -24px rgba(23, 44, 64, .25);
+      --shadow-hover: 0 7px 18px -10px rgba(23, 44, 64, .28), 0 22px 42px -30px rgba(23, 44, 64, .3);
+      --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      --font-display: var(--font-body);
+      --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --step--1: .84rem;
+      --step-0: .97rem;
+      --step-1: clamp(1.08rem, 1.01rem + .26vw, 1.24rem);
+      --step-2: clamp(1.38rem, 1.12rem + .8vw, 1.9rem);
+      --step-3: clamp(2.12rem, 1.52rem + 2.1vw, 3.35rem);
+      --space: clamp(1rem, .84rem + .7vw, 1.5rem);
+      --radius-sm: 10px;
+      --radius: 17px;
+      --radius-lg: 26px;
+      --max-width: 1240px;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #192735;
+      --surface: #223446;
+      --surface-2: #293d51;
+      --surface-3: #30475c;
+      --ink: #eef3f8;
+      --muted: #bdc9d5;
+      --faint: #a5b5c5;
+      --line: rgba(225, 235, 244, .14);
+      --line-strong: rgba(225, 235, 244, .25);
+      --accent: #a9c4e1;
+      --accent-hover: #c2d6eb;
+      --accent-soft: #334c63;
+      --accent-ink: #d9e8f7;
+      --brass: #e0bd82;
+      --brass-soft: #3e4142;
+      --correct: #bad2eb;
+      --correct-soft: #334b61;
+      --incorrect: #e1c28e;
+      --incorrect-soft: #48463e;
+      --danger: #dab494;
+      --danger-soft: #453d38;
+      --hero: #293d50;
+      --hero-deep: #344b60;
+      --input: #1d2d3c;
+      --shadow: 0 2px 5px rgba(0, 0, 0, .13), 0 18px 42px -28px rgba(0, 0, 0, .48);
+      --shadow-hover: 0 9px 21px -10px rgba(0, 0, 0, .38), 0 22px 48px -30px rgba(0, 0, 0, .46);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      min-width: 320px;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 7%, color-mix(in srgb, var(--accent-soft) 72%, transparent), transparent 31rem),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: var(--step-0);
+      line-height: 1.65;
+      transition: background-color .22s ease, color .22s ease;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 68%, white);
+      outline-offset: 3px;
+    }
+    a { color: inherit; }
+    .app-header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 89%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .header-inner {
+      width: min(calc(100% - 48px), var(--max-width));
+      min-height: 82px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto minmax(260px, 1fr) auto;
+      align-items: center;
+      gap: clamp(18px, 3vw, 42px);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+      text-decoration: none;
+      min-width: 0;
+    }
+    .brand-mark {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 43px;
+      height: 43px;
+      flex: 0 0 auto;
+      border: 1px solid var(--line-strong);
+      border-radius: 13px 13px 13px 5px;
+      background: var(--surface);
+      color: var(--accent-ink);
+      box-shadow: var(--shadow);
+      font-family: var(--font-display);
+      font-size: 1.33rem;
+      transform: rotate(-3deg);
+    }
+    .brand-mark::after {
+      position: absolute;
+      inset-inline-end: 5px;
+      inset-block-start: 5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--brass);
+      content: "";
+    }
+    .brand-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+    .brand-copy strong { font-size: 1.05rem; letter-spacing: -.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-copy strong em { color: var(--accent); font-style: normal; }
+    .brand-copy small {
+      margin-top: 5px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: .61rem;
+      letter-spacing: .075em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .main-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--surface) 74%, transparent);
+    }
+    .nav-item {
+      min-height: 39px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: .87rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background .18s ease, color .18s ease, transform .18s ease;
+    }
+    .nav-item:hover { color: var(--ink); background: var(--surface-2); }
+    .nav-item[aria-current="page"] { color: var(--accent-ink); background: var(--accent-soft); }
+    .nav-item:active, .button:active, .icon-button:active { transform: translateY(1px); }
+    .header-tools { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+    }
+    .lang-switch button {
+      min-width: 31px;
+      min-height: 30px;
+      padding: 0 7px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      font-weight: 500;
+    }
+    .lang-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+    .icon-button {
+      display: inline-grid;
+      width: 37px;
+      height: 37px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: transform .18s ease, color .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .icon-button:hover { color: var(--accent-ink); border-color: var(--line-strong); background: var(--accent-soft); }
+    svg[viewBox] { width: 17px; height: 17px; flex: 0 0 auto; }
+    .nav-item { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    .app-shell { width: min(calc(100% - 48px), var(--max-width)); margin: 0 auto; padding: clamp(26px, 4.2vw, 52px) 0 70px; }
+    #app { min-height: 58vh; }
+    .learn-hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(220px, .7fr);
+      align-items: center;
+      min-height: 290px;
+      padding: clamp(28px, 4vw, 54px);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(118deg, var(--hero), color-mix(in srgb, var(--surface) 84%, var(--hero)) 72%);
+      box-shadow: var(--shadow);
+    }
+    .learn-hero::before {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 5px;
+      background: var(--brass);
+      content: "";
+    }
+    .learn-hero::after {
+      position: absolute;
+      inset-inline-end: 34%;
+      inset-block-start: -118px;
+      width: 305px;
+      height: 305px;
+      border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+      border-radius: 50%;
+      box-shadow: 0 0 0 22px color-mix(in srgb, var(--accent) 3.2%, transparent), 0 0 0 52px color-mix(in srgb, var(--accent) 2.5%, transparent);
+      content: "";
+      pointer-events: none;
+    }
+    .hero-copy { position: relative; z-index: 1; max-width: 690px; }
+    .eyebrow {
+      margin: 0 0 11px;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    .hero-title {
+      max-width: 720px;
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      font-weight: 600;
+      letter-spacing: -.055em;
+      line-height: 1.08;
+      text-wrap: balance;
+    }
+    .hero-description { max-width: 56ch; margin: 18px 0 0; color: var(--muted); line-height: 1.8; }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+    .hero-stat {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 72%, transparent);
+      color: var(--muted);
+      font-size: .76rem;
+    }
+    .hero-stat strong { color: var(--ink); font-family: var(--font-mono); font-size: .88rem; font-weight: 500; }
+    .hero-art {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 300px);
+      height: 205px;
+      justify-self: center;
+    }
+    .index-slip {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 144px;
+      height: 169px;
+      padding: 17px 16px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px 12px 12px 4px;
+      background: var(--surface);
+      box-shadow: var(--shadow-hover);
+    }
+    .index-slip::after { position: absolute; inset-inline: 16px; inset-block-end: 49px; height: 1px; background: var(--line); content: ""; }
+    .index-slip span { color: var(--muted); font-family: var(--font-mono); font-size: .61rem; letter-spacing: .1em; text-transform: uppercase; }
+    .index-slip strong { align-self: flex-start; color: var(--accent-ink); font-family: var(--font-display); font-size: 3rem; font-weight: 600; line-height: 1; }
+    .slip-one { inset-inline-start: 16px; inset-block-start: 17px; transform: rotate(-10deg); }
+    .slip-two { inset-inline-start: 92px; inset-block-start: 0; transform: rotate(6deg); background: color-mix(in srgb, var(--surface) 82%, var(--brass-soft)); }
+    .slip-three { inset-inline-start: 123px; inset-block-start: 35px; transform: rotate(14deg); opacity: .82; }
+    .content-section { margin-top: clamp(32px, 5vw, 59px); }
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .section-heading h2, .page-title h1 { margin: 0; font-size: var(--step-2); letter-spacing: -.045em; line-height: 1.2; }
+    .section-heading p:not(.eyebrow) { margin: 8px 0 0; color: var(--muted); font-size: .91rem; }
+    .section-heading .eyebrow { margin-bottom: 7px; }
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-size: .87rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    html[data-theme="dark"] .button { color: #192735; }
+    .button:hover:not(:disabled) { background: var(--accent-hover); box-shadow: 0 6px 14px -8px var(--accent); }
+    html[data-theme="dark"] .button:hover:not(:disabled) { color: #192735; }
+    .button:disabled { opacity: .48; cursor: not-allowed; }
+    .button.secondary {
+      border-color: var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .button.secondary:hover:not(:disabled) { background: var(--surface-2); box-shadow: var(--shadow); }
+    .button.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+    .button.ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); box-shadow: none; }
+    .button.subtle-danger { border-color: var(--line); background: var(--surface); color: var(--danger); }
+    .button.subtle-danger:hover:not(:disabled) { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); box-shadow: none; }
+    .button.small { min-height: 44px; padding: 0 15px; font-size: .84rem; }
+    .button .plus { font-size: 1.15rem; font-weight: 400; line-height: 1; }
+    .cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .language-card, .bank-card, .picker-card {
+      position: relative;
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .language-card:hover, .bank-card:hover, .picker-card:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: var(--shadow-hover); }
+    .language-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .language-symbol {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 14px 14px 14px 5px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+    .language-card h3, .bank-card h3, .picker-card h3 { margin: 15px 0 4px; font-size: 1.18rem; letter-spacing: -.035em; line-height: 1.28; overflow-wrap: anywhere; }
+    .language-card .eyebrow, .bank-card .eyebrow, .picker-card .eyebrow { margin-bottom: 0; }
+    .card-meta { margin: 0; color: var(--muted); font-size: .82rem; }
+    .card-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .card-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 0;
+      border: 0;
+      background: transparent;
+      color: var(--accent-ink);
+      cursor: pointer;
+      font-size: .83rem;
+      font-weight: 700;
+    }
+    .card-arrow { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--accent); transition: transform .18s ease; }
+    .card-open:hover .card-arrow { transform: translateX(3px); }
+    .card-tool-group { display: flex; align-items: center; gap: 3px; flex: 0 0 auto; }
+    .tiny-action {
+      display: inline-grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background .16s ease, color .16s ease;
+    }
+    .tiny-action:hover { background: var(--danger-soft); color: var(--danger); }
+    .inline-form, .word-form-panel {
+      margin: 0 0 20px;
+      padding: 20px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .inline-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px; }
+    .word-form-panel { padding: clamp(18px, 2.7vw, 28px); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .field { display: flex; min-width: 0; flex-direction: column; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label, .field > span { color: var(--ink); font-size: .82rem; font-weight: 700; }
+    .field label .optional { margin-inline-start: 5px; color: var(--faint); font-size: .73rem; font-weight: 400; }
+    .field input, .field textarea {
+      width: 100%;
+      min-height: 45px;
+      padding: 10px 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--input);
+      color: var(--ink);
+      font-size: .91rem;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .field select {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 42px 10px 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--input);
+      color: var(--ink);
+      font: inherit;
+      font-size: .93rem;
+      cursor: pointer;
+    }
+    .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); outline: none; }
+    .quiz-mode-panel { margin-bottom: 22px; }
+    .quiz-mode-panel .form-grid { align-items: end; }
+    .quiz-mode-panel .field input { min-height: 48px; }
+    .quiz-mode-panel .form-note { margin-top: 13px; max-width: 78ch; }
+    .field textarea { min-height: 104px; resize: vertical; line-height: 1.65; }
+    .field input::placeholder, .field textarea::placeholder { color: var(--faint); opacity: .9; }
+    .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); outline: none; }
+    .form-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .form-note { max-width: 62ch; margin: 0; color: var(--muted); font-size: .79rem; }
+    .guide-strip {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 0 0 25px;
+      padding: 13px 16px;
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+      border-radius: 13px;
+      background: color-mix(in srgb, var(--accent-soft) 66%, var(--surface));
+      color: var(--muted);
+      font-size: .84rem;
+      line-height: 1.65;
+    }
+    .guide-mark {
+      display: grid;
+      width: 23px;
+      height: 23px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid color-mix(in srgb, var(--accent) 27%, var(--line));
+      border-radius: 50%;
+      color: var(--accent-ink);
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      font-weight: 500;
+    }
+    .guide-strip p { margin: 0; }
+    .guide-strip strong { color: var(--accent-ink); }
+    .page-title { margin-bottom: 26px; }
+    .page-title h1 { font-family: var(--font-display); font-size: var(--step-2); font-weight: 600; }
+    .page-title .subheading { max-width: 70ch; margin: 9px 0 0; color: var(--muted); font-size: .91rem; }
+    .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 0 0 21px; color: var(--faint); font-family: var(--font-mono); font-size: .72rem; }
+    .breadcrumbs button { padding: 0; border: 0; background: transparent; color: var(--accent-ink); cursor: pointer; font: inherit; }
+    .breadcrumbs button:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .empty-state {
+      display: grid;
+      min-height: 190px;
+      place-items: center;
+      padding: 30px 18px;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--surface) 65%, transparent);
+      text-align: center;
+    }
+    .empty-state .empty-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      margin-bottom: 10px;
+      border: 1px solid var(--line);
+      border-radius: 13px 13px 13px 4px;
+      background: var(--surface);
+      color: var(--accent);
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+    }
+    .empty-state h3 { margin: 0 0 5px; font-size: 1rem; }
+    .empty-state p { max-width: 46ch; margin: 0; color: var(--muted); font-size: .84rem; }
+    .bank-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--brass);
+      font-family: var(--font-mono);
+      font-size: .65rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .bank-mark::before { width: 16px; height: 1px; background: currentColor; content: ""; }
+    .word-list { display: grid; gap: 10px; }
+    .word-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      box-shadow: 0 2px 7px rgba(27, 46, 64, .025);
+    }
+    .word-row-main { min-width: 0; }
+    .word-row-main strong { display: inline-block; margin-inline-end: 8px; font-size: 1.02rem; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    .word-row-main .reading { color: var(--muted); font-size: .83rem; }
+    .word-row-main .translation { display: block; margin-top: 4px; color: var(--accent-ink); font-size: .86rem; font-weight: 600; }
+    .word-row-main p { margin: 5px 0 0; color: var(--muted); font-size: .82rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .word-row-actions { display: flex; align-items: center; gap: 6px; }
+    .counter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: .7rem;
+      white-space: nowrap;
+    }
+    .counter-chip strong { color: var(--ink); font-weight: 500; }
+    .browse-crumb { margin-bottom: 20px; }
+    .selection-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .selection-card {
+      display: flex;
+      min-height: 147px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 21px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      text-align: left;
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .selection-card:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: var(--shadow-hover); }
+    .selection-card h3 { margin: 14px 0 4px; font-size: 1.12rem; letter-spacing: -.035em; overflow-wrap: anywhere; }
+    .selection-card p { margin: 0; color: var(--muted); font-size: .81rem; }
+    .selection-card-footer { display: flex; width: 100%; align-items: center; justify-content: space-between; margin-top: 20px; color: var(--accent-ink); font-size: .79rem; font-weight: 700; }
+    .flip-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+    .flip-card {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 255px;
+      padding: 0;
+      border: 0;
+      border-radius: 17px;
+      background: transparent;
+      color: inherit;
+      line-height: normal;
+      text-align: left;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .card-status-dot { position: absolute; z-index: 8; top: 13px; right: 13px; display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--surface) 82%, transparent); pointer-events: none; }
+    .card-status-dot.wrong { background: #d65a58; }
+    .card-status-dot.mastered { background: #5d9b78; }
+    .marker-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 9px; color: var(--muted); font-size: .72rem; }
+    .marker-legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .marker-legend .card-status-dot { position: static; width: 8px; height: 8px; box-shadow: none; }
+    .flip-card-inner {
+      display: block;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 17px;
+      isolation: isolate;
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 21px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 17px 17px 17px 5px;
+      background:
+        linear-gradient(transparent 39px, color-mix(in srgb, var(--accent) 9%, transparent) 40px, transparent 41px) 0 62px / 100% 31px repeat-y,
+        var(--surface);
+      box-shadow: var(--shadow);
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+    }
+    .flip-face.front { z-index: 2; }
+    .flip-face.back {
+      z-index: 3;
+      background-color: color-mix(in srgb, var(--surface) 88%, var(--accent-soft));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(8px) scale(.99);
+    }
+    .flip-card-inner.is-flipped .flip-face.front { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-8px) scale(.99); }
+    .flip-card-inner.is-flipped .flip-face.back { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0) scale(1); }
+    .flip-label { position: relative; z-index: 1; color: var(--brass); font-family: var(--font-mono); font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; }
+    .flip-front-word { position: relative; z-index: 1; display: block; padding-inline-start: 0; font-family: var(--font-display); font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.15rem); letter-spacing: -.04em; line-height: 1.2; overflow-wrap: anywhere; }
+    .flip-back-content { position: relative; z-index: 1; display: flex; min-height: 0; flex: 1; flex-direction: column; justify-content: center; padding-inline-start: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+    .flip-back-content strong { font-size: 1.18rem; line-height: 1.35; overflow-wrap: anywhere; }
+    .flip-back-content .reading { display: block; margin-top: 6px; color: var(--accent-ink); font-size: .84rem; }
+    .flip-back-content .explanation { display: block; margin: 12px 0 0; color: var(--muted); font-size: .83rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .flip-hint { position: relative; z-index: 1; align-self: flex-end; color: var(--muted); font-size: .75rem; }
+    .quiz-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .quiz-bank-card {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .quiz-bank-copy { min-width: 0; }
+    .quiz-bank-copy h3 { margin: 7px 0 3px; font-size: 1.06rem; letter-spacing: -.025em; overflow-wrap: anywhere; }
+    .quiz-bank-copy p { margin: 0; color: var(--muted); font-size: .79rem; }
+    .quiz-bank-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+    .disabled-note { max-width: 155px; color: var(--faint); font-size: .7rem; text-align: right; }
+    .active-quiz-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+      padding: 16px 18px;
+      border: 1px solid color-mix(in srgb, var(--brass) 32%, var(--line));
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--brass-soft) 66%, var(--surface));
+    }
+    .active-quiz-banner strong { display: block; font-size: .9rem; }
+    .active-quiz-banner p { margin: 3px 0 0; color: var(--muted); font-size: .78rem; }
+    .quiz-board {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: clamp(20px, 4vw, 38px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .quiz-topline { display: flex; align-items: center; justify-content: space-between; gap: 15px; color: var(--muted); font-family: var(--font-mono); font-size: .72rem; }
+    .quiz-progress { height: 5px; margin: 13px 0 26px; overflow: hidden; border-radius: 99px; background: var(--surface-3); }
+    .quiz-progress span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s ease; }
+    .question-kicker { margin-bottom: 9px; color: var(--brass); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; }
+    .question-word {
+      display: flex;
+      min-height: 104px;
+      align-items: center;
+      margin-bottom: 23px;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: 14px 14px 14px 4px;
+      background: var(--surface-2);
+    }
+    .question-word h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 1.25rem + 1.7vw, 2.55rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.2; overflow-wrap: anywhere; }
+    .answer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .answer-option {
+      display: grid;
+      min-height: 124px;
+      grid-template-columns: 34px minmax(0, 1fr);
+      align-items: start;
+      gap: 11px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .answer-option:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent); background: var(--accent-soft); }
+    .answer-option:disabled { cursor: default; }
+    .answer-option.is-correct { border-color: color-mix(in srgb, var(--correct) 64%, var(--line)); background: var(--correct-soft); }
+    .answer-option.is-wrong { border-color: color-mix(in srgb, var(--incorrect) 65%, var(--line)); background: var(--incorrect-soft); }
+    .option-letter {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--accent-ink);
+      font-family: var(--font-mono);
+      font-size: .7rem;
+    }
+    .option-copy { min-width: 0; }
+    .option-copy strong { display: block; font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+    .option-copy .reading { display: block; margin-top: 3px; color: var(--accent-ink); font-size: .76rem; overflow-wrap: anywhere; }
+    .option-copy p { margin: 7px 0 0; color: var(--muted); font-size: .77rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .quiz-feedback {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    .quiz-feedback.correct { border-color: color-mix(in srgb, var(--correct) 38%, var(--line)); background: var(--correct-soft); }
+    .quiz-feedback.incorrect { border-color: color-mix(in srgb, var(--incorrect) 38%, var(--line)); background: var(--incorrect-soft); }
+    .quiz-feedback strong { color: var(--ink); }
+    .quiz-feedback p { margin: 3px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .quiz-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
+    .quiz-controls .left-note { color: var(--muted); font-size: .78rem; }
+    .result-panel {
+      max-width: 760px;
+      margin: 0 auto 25px;
+      padding: clamp(24px, 4vw, 42px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--hero), var(--surface));
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .result-seal {
+      display: grid;
+      width: 60px;
+      height: 60px;
+      place-items: center;
+      margin: 0 auto 17px;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--accent-ink);
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+    }
+    .result-panel h2 { margin: 0; font-family: var(--font-display); font-size: var(--step-2); letter-spacing: -.04em; }
+    .result-panel > p { margin: 8px 0 0; color: var(--muted); }
+    .result-metrics { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 22px 0; }
+    .result-metric { min-width: 115px; padding: 13px 17px; border: 1px solid var(--line); border-radius: 13px; background: color-mix(in srgb, var(--surface) 78%, transparent); }
+    .result-metric strong { display: block; color: var(--accent-ink); font-family: var(--font-mono); font-size: 1.2rem; font-weight: 500; }
+    .result-metric span { color: var(--muted); font-size: .74rem; }
+    .stats-overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 27px; }
+    .stat-box { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+    .stat-box span { display: block; color: var(--muted); font-size: .75rem; }
+    .stat-box strong { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: clamp(1.12rem, 1rem + .5vw, 1.45rem); font-weight: 500; letter-spacing: -.04em; }
+    .stats-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 19px; align-items: start; }
+    .stats-panel { min-width: 0; padding: 21px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+    .stats-panel h2 { margin: 0; font-size: 1.06rem; letter-spacing: -.025em; }
+    .stats-panel .panel-subtitle { margin: 5px 0 16px; color: var(--muted); font-size: .78rem; }
+    .word-stat-list { display: grid; gap: 8px; max-height: 520px; overflow: auto; padding-inline-end: 3px; }
+    .word-stat-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); }
+    .word-stat-copy { min-width: 0; }
+    .word-stat-copy strong { display: block; font-size: .86rem; overflow-wrap: anywhere; }
+    .word-stat-copy small { display: block; margin-top: 2px; color: var(--muted); font-size: .72rem; overflow-wrap: anywhere; }
+    .word-stat-count { display: flex; min-width: 66px; flex-direction: column; align-items: flex-end; color: var(--muted); font-family: var(--font-mono); font-size: .68rem; line-height: 1.55; white-space: nowrap; }
+    .word-stat-count .good { color: var(--correct); }
+    .word-stat-count .bad { color: var(--incorrect); }
+    .session-list { display: grid; gap: 9px; max-height: 520px; overflow: auto; }
+    .session-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); }
+    .session-row-main { min-width: 0; }
+    .session-row-main strong { display: block; font-size: .83rem; }
+    .session-row-main small { display: block; margin-top: 3px; color: var(--muted); font-size: .72rem; }
+    .session-score { display: flex; align-items: center; gap: 8px; }
+    .session-score span { color: var(--accent-ink); font-family: var(--font-mono); font-size: .78rem; white-space: nowrap; }
+    .section-divider { height: 1px; margin: 27px 0; background: var(--line); }
+    .footer-note { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 47px; padding-top: 15px; border-top: 1px solid var(--line); color: var(--muted); font-size: .74rem; }
+    .footer-note span { display: inline-flex; align-items: center; gap: 8px; }
+    .footer-credit { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
+    .footer-credit a { color: var(--muted); text-decoration: none; }
+    .footer-credit a:hover { color: var(--accent); text-decoration: underline; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 4px var(--brass-soft); }
+    .toast {
+      position: fixed;
+      inset-inline-start: 50%;
+      inset-block-end: 24px;
+      z-index: 50;
+      max-width: min(92vw, 520px);
+      padding: 12px 17px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--ink);
+      color: var(--surface);
+      box-shadow: var(--shadow-hover);
+      font-size: .84rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 9px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+    .guide-dialog {
+      width: min(680px, calc(100% - 16px));
+      max-height: min(86vh, 800px);
+      margin: auto;
+      padding: 0;
+      overflow: auto;
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 25px 90px rgba(0, 0, 0, .28);
+    }
+    .guide-dialog::backdrop { background: rgba(13, 26, 39, .5); backdrop-filter: blur(4px); }
+    .dialog-head { position: sticky; inset-block-start: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 23px 25px 18px; border-bottom: 1px solid var(--line); background: var(--surface); }
+    .dialog-head h2 { margin: 0; font-family: var(--font-display); font-size: 1.55rem; letter-spacing: -.035em; }
+    .dialog-head p { margin: 5px 0 0; color: var(--muted); font-size: .82rem; }
+    .dialog-body { padding: 20px 25px 25px; }
+    .edit-dialog-form { margin: 0; }
+    .edit-dialog-form .dialog-body { padding-top: 20px; }
+    .edit-dialog-form .dialog-foot { gap: 9px; }
+    .guide-list { display: grid; gap: 10px; }
+    .guide-item { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+    .guide-item .guide-number { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--accent-ink); font-family: var(--font-mono); font-size: .7rem; }
+    .guide-item h3 { margin: 1px 0 4px; font-size: .87rem; }
+    .guide-item p { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
+    .dialog-foot { display: flex; justify-content: flex-end; padding: 0 25px 23px; }
+    .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+    @media (max-width: 980px) {
+      .header-inner { grid-template-columns: auto 1fr; gap: 12px 20px; padding: 13px 0 11px; }
+      .main-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
+      .header-tools { grid-column: 2; grid-row: 1; }
+      .nav-item { flex: 1; }
+      .learn-hero { grid-template-columns: minmax(0, 1.3fr) minmax(180px, .7fr); }
+      .cards-grid, .selection-grid, .flip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .header-inner, .app-shell { width: min(calc(100% - 28px), var(--max-width)); }
+      .header-inner { min-height: 0; gap: 10px; padding: 11px 0 9px; }
+      .brand { gap: 0; }
+      .brand-copy strong { font-size: .85rem; white-space: normal; }
+      .brand-copy small { display: none; }
+      .header-tools { gap: 4px; }
+      .icon-button { width: 33px; height: 33px; border-radius: 9px; }
+      .icon-button svg { width: 15px; height: 15px; }
+      .lang-switch { gap: 0; padding: 2px; }
+      .lang-switch button { min-width: 28px; min-height: 27px; padding: 0 5px; font-size: .66rem; }
+      .main-nav { gap: 2px; padding: 3px; border-radius: 11px; }
+      .nav-item { min-height: 35px; padding: 0 5px; border-radius: 8px; font-size: .75rem; }
+      .app-shell { padding-top: 21px; }
+      .learn-hero { grid-template-columns: 1fr; min-height: 0; padding: 27px 23px 20px; }
+      .learn-hero::after { inset-inline-end: -95px; inset-block-start: 145px; }
+      .hero-title { font-size: clamp(2rem, 9vw, 2.7rem); }
+      .hero-description { margin-top: 13px; font-size: .86rem; }
+      .hero-stats { gap: 7px; margin-top: 19px; }
+      .hero-stat { padding: 7px 9px; font-size: .7rem; }
+      .hero-art { width: 250px; height: 160px; justify-self: end; margin-top: 10px; margin-inline-end: 1px; transform: scale(.84); transform-origin: right top; margin-bottom: -18px; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 13px; }
+      .section-heading > .button { align-self: flex-start; }
+      .cards-grid, .selection-grid, .flip-grid, .quiz-picker { grid-template-columns: 1fr; }
+      .language-card, .bank-card, .picker-card { padding: 17px; }
+      .inline-form { grid-template-columns: 1fr; }
+      .inline-form > .button { justify-self: start; }
+      .quiz-mode-panel .form-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .word-row { grid-template-columns: minmax(0, 1fr) auto; padding: 14px; }
+      .word-row-actions { align-self: start; }
+      .flip-card { width: 100%; height: 230px; }
+      .quiz-bank-card { align-items: flex-start; flex-direction: column; }
+      .quiz-bank-actions { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+      .disabled-note { max-width: 190px; text-align: left; }
+      .active-quiz-banner { align-items: flex-start; flex-direction: column; }
+      .quiz-board { padding: 18px 14px; }
+      .answer-grid { grid-template-columns: 1fr; }
+      .answer-option { min-height: 88px; }
+      .question-word { min-height: 84px; padding: 14px; }
+      .stats-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .stat-box { padding: 13px; }
+      .stats-panel { padding: 16px 13px; }
+      .word-stat-row { grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+      .word-stat-count { grid-column: 2; flex-direction: row; gap: 8px; }
+      .session-row { padding: 11px; }
+      .session-score { gap: 3px; }
+      .session-score .tiny-action { width: 30px; height: 30px; }
+      .footer-note { align-items: flex-start; flex-direction: column; margin-top: 32px; }
+      .footer-credit { align-items: flex-start; text-align: left; }
+      .dialog-head, .dialog-body { padding-inline: 17px; }
+      .dialog-foot { padding-inline: 17px; }
+      .brand-mark { width: 36px; height: 36px; font-size: 1.1rem; border-radius: 10px 10px 10px 4px; }
+      .answer-option { min-height: 72px; padding: 11px; gap: 8px; }
+      .option-letter { width: 26px; height: 26px; font-size: .65rem; }
+      .option-copy strong { font-size: .84rem; }
+      .quiz-board { padding: 14px 11px; }
+      .question-word { min-height: 64px; padding: 11px; }
+      .question-word h2 { font-size: clamp(1.3rem, 1rem + 1.2vw, 1.8rem); }
+      .hero-art { display: none; }
+      .learn-hero { padding: 22px 18px 18px; }
+      .hero-title { font-size: clamp(1.6rem, 7vw, 2.2rem); }
+      .flip-card { height: 200px; }
+      .flip-face { padding: 15px; }
+      .word-row { padding: 11px; gap: 10px; }
+      .word-row-main strong { font-size: .94rem; }
+      .guide-strip { padding: 10px 12px; font-size: .78rem; }
+      .result-panel { padding: 20px 16px; }
+      .result-metric { min-width: 90px; padding: 10px 12px; }
+      .stats-overview { gap: 8px; }
+      .stat-box { padding: 11px; }
+      .stat-box strong { font-size: 1rem; }
+      .stat-box span { font-size: .7rem; }
+      .active-quiz-banner { padding: 12px 14px; gap: 12px; }
+      .form-grid { gap: 12px; }
+      .field input, .field textarea, .field select { min-height: 42px; padding: 8px 11px; font-size: .88rem; }
+      .inline-form, .word-form-panel { padding: 15px; }
+      .cards-grid, .selection-grid, .flip-grid { gap: 12px; }
+      .language-card, .bank-card, .picker-card { padding: 15px; }
+      .nav-item { min-height: 32px; padding: 0 4px; font-size: .7rem; gap: 4px; }
+      .nav-item svg { width: 14px; height: 14px; }
+      .header-tools { gap: 3px; }
+      .icon-button { width: 30px; height: 30px; }
+      .icon-button svg { width: 14px; height: 14px; }
+      .lang-switch button { min-width: 26px; min-height: 25px; padding: 0 4px; font-size: .62rem; }
+    }
+    @media (max-width: 380px) {
+      .brand-copy strong { font-size: .78rem; letter-spacing: -.02em; }
+      .nav-item span { display: none; }
+      .nav-item { min-height: 36px; padding: 0 10px; }
+      .nav-item svg { width: 16px; height: 16px; }
+      .header-inner { gap: 8px 6px; }
+      .hero-stats { gap: 5px; }
+      .hero-stat { padding: 5px 7px; font-size: .65rem; }
+      .hero-stat strong { font-size: .78rem; }
+      .answer-grid { gap: 8px; }
+      .flip-card { height: 180px; }
+      .flip-front-word { font-size: clamp(1.2rem, .9rem + 1vw, 1.5rem); }
+      .quiz-controls { gap: 8px; }
+      .quiz-controls .button { width: 100%; justify-content: center; }
+      .result-metrics { gap: 8px; }
+      .result-metric { min-width: 80px; padding: 9px 10px; }
+      .result-metric strong { font-size: 1rem; }
+      .stats-overview { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+      .word-stat-row { grid-template-columns: 1fr; gap: 6px; }
+      .word-stat-count { grid-column: 1; justify-content: flex-start; }
+      .session-row { grid-template-columns: 1fr; gap: 8px; }
+      .session-score { justify-content: space-between; width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+    @media print {
+      :root, html[data-theme="dark"] { color-scheme: light; --bg: #fff; --surface: #fff; --surface-2: #f5f5f5; --ink: #172c40; --muted: #52677d; }
+      body { background: #fff; color: #172c40; }
+      .app-header, .no-print, .button, .tiny-action, .footer-note { display: none !important; }
+      .app-shell { width: 100%; padding: 0; }
+      .learn-hero, .language-card, .bank-card, .stats-panel, .stat-box, .flip-face { box-shadow: none; break-inside: avoid; }
+      .flip-card-inner { transform: none !important; }
+      .flip-face { position: relative; backface-visibility: visible; -webkit-backface-visibility: visible; }
+      .flip-face.back { display: none; }
+    }
+    @page { size: A4; margin: 16mm; }
+  </style>
+</head>
+<body>
+  <header class="app-header" id="appHeader"></header>
+  <main class="app-shell" id="app" tabindex="-1"></main>
+  <footer class="app-shell footer-note" id="appFooter"></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="guide-dialog" id="guideDialog" aria-labelledby="guideDialogTitle"></dialog>
+  <dialog class="guide-dialog" id="editDialog" aria-labelledby="editDialogTitle"></dialog>
+  <input class="visually-hidden" id="importFile" type="file" accept="application/json,.json" tabindex="-1">
+  <input class="visually-hidden" id="importBankFile" type="file" accept="application/json,.json" tabindex="-1">
+  <script>
+  (() => {
+    'use strict';
+    const STORAGE_KEY = 'nayami-lingo-v1';
+    const COPY = {
+      zh: {
+        appTitle: 'Nayami Lingo', tagline: '词汇档案 · 离线优先', navLearn: '学习', navBrowse: '浏览卡片', navQuiz: '测验', navStats: '统计',
+        themeToLight: '切换到浅色模式', themeToDark: '切换到深色模式', langZhTitle: '切换为简体中文', langEnTitle: 'Switch to English',
+        exportData: '导出数据', importData: '导入数据', openGuide: '打开使用指南', guideTitle: '使用指南', guideSubtitle: '从建立题库到复习和备份，所有数据都由你掌控。', close: '关闭',
+        localNote: '自动保存在此浏览器 · 无需账号', appVersion: 'Nayami Lingo · 本地词汇工作台', producerLabel: '制作人',
+        heroEyebrow: 'YOUR VOCABULARY ARCHIVE', heroTitle: '把每个新词，\n收进自己的语言档案。', heroDescription: '先建立你正在学习的语言，再按主题整理题库。卡片、测验与统计会跟着你的题目即时更新。',
+        metricLanguages: '门语言', metricBanks: '个题库', metricWords: '个题目',
+        languagesTitle: '我的学习语言', languagesSubtitle: '从一门语言开始，之后可以继续添加不同主题的题库。', addLanguage: '添加语言', addLanguageTitle: '添加一门学习语言', languagePlaceholder: '例如：日语、English、한국어', languageNameLabel: '语言名称', create: '创建', cancel: '取消',
+        noLanguagesTitle: '还没有学习语言', noLanguagesText: '添加一门语言开始整理词汇。之后可以在语言下建立多个题库。',
+        languageTag: '学习语言', banksAndWords: '{banks} 个题库 · {words} 个题目', open: '进入', editLanguage: '编辑语言', deleteLanguage: '删除语言', deleteLanguageConfirm: '删除“{name}”及其所有题库、题目和测验记录？此操作无法撤销。',
+        guideLabel: '操作提示', learnGuide: '先添加语言，再进入语言建立题库，录入题目和至少一项答案/注音；解释可选。已创建的语言、题库和题目都可以编辑或删除；数据会自动保存到当前浏览器。',
+        breadcrumbLearn: '学习', breadcrumbBrowse: '浏览卡片', breadcrumbStats: '统计',
+        libraryTitle: '题库', librarySubtitle: '按主题或用途创建题库；每个题库都可以单独浏览、测验和查看统计。', addLibrary: '添加题库', addLibraryTitle: '为 {name} 添加题库', libraryNameLabel: '题库名称', libraryPlaceholder: '例如：旅行、日常动词、工作用语', createLibrary: '创建题库',
+        noLibrariesTitle: '这门语言还没有题库', noLibrariesText: '创建一个主题题库，然后添加你要练习的题目。', editLibrary: '编辑题库', deleteLibrary: '删除题库', deleteLibraryConfirm: '删除题库“{name}”及其中所有题目和测验统计？此操作无法撤销。',
+        libraryTag: '题库', wordCount: '{count} 道题目', enterWords: '管理题目',
+        wordTitle: '题目', wordSubtitle: '题干显示在卡片正面；答案、注音和可选解释会出现在卡片背面，也会用于四选一测验。', addWord: '添加题目', addWordTitle: '添加一道新题目', originalLabel: '题干 / 题目', originalPlaceholder: '输入题目或问题', translationLabel: '答案', translationOptional: '可选', translationPlaceholder: '输入正确答案', readingLabel: '注音 / 读音', readingPlaceholder: '输入发音、拼读或转写', explanationLabel: '解释', explanationPlaceholder: '写下词义、用法或自己的记忆提示', entryRule: '题干为必填；答案与注音至少填写一项，解释可留空。', saveWord: '保存题目',
+        noWordsTitle: '这个题库还没有题目', noWordsText: '添加题目，并至少填写答案或注音。解释可选；之后可以在浏览页翻卡复习。', editWord: '编辑题目', deleteWord: '删除题目', deleteWordConfirm: '删除题目“{name}”？已有测验记录会保留在考试历史中，但该题不再出现在题目统计里。',
+        browseTitle: '卡片浏览', browseSubtitle: '按语言和题库进入卡片。点击任意卡片翻面，再点一次可翻回。', browseGuide: '正面显示题目；翻面后显示你录入的答案、注音和解释。红点表示最近一次测验答错，绿点表示历史答对次数超过 5 次；红点优先显示。',
+        reviewLegend: '标记说明', reviewWrongMark: '最近一次测验答错', reviewMasteredMark: '累计答对超过 5 次',
+        chooseLanguage: '选择语言', chooseLibrary: '选择题库', backToLanguages: '返回语言列表', backToLibraries: '返回题库列表', flashcardsTitle: '词汇卡片', flipHint: '点击翻面', cardFront: '题目 · 正面', cardBack: '答案 · 背面', noTranslation: '未填写答案', noReading: '未填写注音',
+        quizTitle: '题库测验', quizSubtitle: '选择一个题库和测验模式。每题根据题干，从四个候选答案中选出正确项。', quizGuide: '20题模式最多抽取 20 题；整个题库模式会练习该题库的全部题目；自定义模式可自行设置题量。错题复习只抽取该题库最近一次测验答错的题目，题量等于错题数。每题四选一。',
+        quizModeLabel: '测验模式', quizModeStandard: '20题', quizModeAll: '整个题库', quizModeCustom: '自定义', quizModeReview: '错题复习', reviewWrongCount: '错题 {count} 道', customQuestionCount: '自定义题目数量', quizModeHint: '20题模式最多抽取 20 题；整个题库模式会练习全部题目；自定义数量不能超过题库现有题目数。错题复习仅使用最近一次测验的错题。', customCountInvalid: '请输入有效题量，且不能超过题库现有题目数。', noReviewWords: '该题库最近一次测验没有错题，暂时无需错题复习。', startQuiz: '开始测验', continueQuiz: '继续测验', quizLength: '本场 {count} 题', quizWordCount: '{count} 道题目', needFourWords: '至少添加 4 道题目后才能开始四选一。', noBanksForQuiz: '先创建一个题库并添加题目。',
+        activeQuiz: '有一场测验尚未结束', activeQuizDetail: '“{name}” · 已答 {answered} / {total} 题', leaveQuiz: '放弃这场测验', earlyFinish: '提前结束测验', earlyFinishConfirm: '确定提前结束测验吗？剩余未作答的题目将全部计为错误。', unanswered: '未作答', abandonConfirm: '放弃当前测验？已作答题目会保留在统计中，你也可以之后删除这场记录。',
+        questionLabel: '请选择最符合题干的答案', questionCount: '第 {current} 題 / 共 {total} 題', answeredCount: '已答 {count} 題', answerHelp: '选择一张解释卡片，系统会立即反馈并记录结果。', correct: '回答正确', incorrect: '回答错误', correctAnswer: '正确答案', nextQuestion: '下一题', finishQuiz: '完成测验',
+        resultTitle: '本场测验完成', resultSubtitle: '结果已保存到统计记录。', resultCorrect: '答对', resultWrong: '答错', resultAccuracy: '本场正确率', viewStats: '查看统计', chooseAnother: '选择其他题库',
+        statsTitle: '测验统计', statsSubtitle: '选择题库查看题目表现、累计正确率和每次测验记录。', statsGuide: '题目正确/错误次数由测验记录累计。删除某一场记录后，该场答题会从题目计数与总正确率中一并移除。未完成测验中已作答的题目也会计入统计。',
+        statsChooseBank: '选择要查看的题库', noStatsTitle: '还没有题库统计', noStatsText: '完成几道测验题后，这里会出现每道题目的正确/错误次数和题库累计正确率。',
+        totalAttempts: '累计作答', totalCorrect: '答对次数', totalWrong: '答错次数', overallAccuracy: '总正确率',
+        wordBreakdown: '题目表现', wordBreakdownHelp: '按题目汇总所有保留记录中的答对与答错次数。', testHistory: '测验记录', testHistoryHelp: '删除记录会同步重算本题库的正确率。',
+        noWordStats: '还没有作答记录。开始测验后，题目统计会显示在这里。', noSessions: '还没有测验记录。', deleteSession: '删除这场记录', deleteSessionConfirm: '删除这场测验记录？其中的作答将从题目统计和正确率中移除。',
+        sessionCompleted: '已完成', sessionAbandoned: '已放弃', sessionInProgress: '进行中', sessionScore: '{correct} / {total} 题正确', dateUnknown: '时间未知', latestAccuracy: '所有保留答题的累计正确率',
+        helpSetupTitle: '建立语言与题库', helpSetupText: '在“学习”页添加语言；进入语言后添加主题题库，再添加题目，并至少填写答案或注音。解释可选。',
+        helpBrowseTitle: '浏览反转卡片', helpBrowseText: '在“浏览卡片”页选择语言和题库。卡片正面是题目，背面是录入的答案、注音与解释；点击卡片即可翻转。右上角红点表示该题在此题库最近一次测验中答错；绿点表示历史累计答对超过 5 次。两种条件同时满足时显示红点；从未作答且未达到标记条件的卡片不显示标记。',
+        helpQuizTitle: '四选一测验', helpQuizText: '选择题库后可选 20题、整个题库、自定义，或错题复习。20题模式最多抽取 20 题；整个题库模式会练习该题库全部题目。错题复习只抽取该题库最近一次已结束测验中答错的题目，题量等于该次错题数量；若没有错题则无法开始。每题四选一。答题过程中可点击“提前结束测验”；确认后，所有未作答题目都会计为答错并纳入统计。若选择“放弃这场测验”，则只是结束本场，已作答内容保留，未作答题目不会补记为错误。',
+        helpStatsTitle: '统计与考试历史', helpStatsText: '每个题目累积显示答对与答错次数；题库展示所有保留答题的总正确率和每场记录。提前结束时未作答题目按答错计入；放弃测验只保留已作答部分。删除一场记录会从统计中扣除该场数据。',
+        helpDataTitle: '导入与导出', helpDataText: '导出会下载 JSON 备份。“导入数据”会整体替换当前浏览器中的 Nayami Lingo 数据；“导入题库”只追加语言、题库和题目，同名语言会合并，不会覆盖旧存档，也不会导入对方的测验记录。数据仅保存在本地浏览器。',
+        helpDisplayTitle: '语言与显示', helpDisplayText: '顶部按钮可切换简体中文/English 与浅色/深色模式。深色模式采用蓝灰底色，不使用纯黑背景。',
+        storageError: '浏览器暂时无法保存数据；请先导出备份。', saveSuccess: '已保存', languageAdded: '语言已添加', libraryAdded: '题库已添加', wordAdded: '题目已添加',
+        exportDone: '备份文件已生成', importBank: '导入题库', importBankPrompt: '即将追加 {banks} 个题库、{words} 道题目。同名语言会合并；现有题目和测验记录不会被覆盖，也不会导入对方的测验记录。确定继续吗？', importBankDone: '已追加 {banks} 个题库、{words} 道题目', importBankEmpty: '这个备份中没有可导入的题库和题目。', importPrompt: '导入将替换此浏览器中的所有 Nayami Lingo 数据。建议先导出当前备份。确定继续吗？', importDone: '数据已导入', invalidBackup: '无法识别这个备份文件，请选择 Nayami Lingo 导出的 JSON。', importTooLarge: '备份文件过大，无法导入。',
+        deleteDone: '已删除', switchedTheme: '显示模式已切换', switchedLanguage: '界面语言已切换',
+        emptyName: '请先填写名称。', needGloss: '请至少填写答案或注音。', editTitle: '编辑内容', saveChanges: '保存修改', editDialogHint: '修改后保存，相关页面与统计会立即更新。', editSuccess: '修改已保存',
+        titleWord: '题目', titleTranslation: '答案', titleReading: '注音 / 读音', titleExplanation: '解释',
+        guideIntro: '快速了解 Nayami Lingo 的主要流程。',
+        importReplaceNote: '导入备份会覆盖当前数据', remove: '删除',
+        quizQuestionPrompt: '请根据题干选出正确答案', bankStatsFor: '题库统计 · {name}',
+        correctShort: '对', wrongShort: '错', accuracyDash: '—',
+        invalidLanguageData: '备份内容不完整或格式无效。',
+        noAnswerDetails: '该题目没有可显示的释义。'
+      },
+      en: {
+        appTitle: 'Nayami Lingo', tagline: 'VOCABULARY ARCHIVE · OFFLINE FIRST', navLearn: 'Learn', navBrowse: 'Flashcards', navQuiz: 'Quiz', navStats: 'Statistics',
+        themeToLight: 'Switch to light mode', themeToDark: 'Switch to dark mode', langZhTitle: '切换为简体中文', langEnTitle: 'Switch to English',
+        exportData: 'Export data', importData: 'Import data', openGuide: 'Open the guide', guideTitle: 'Quick guide', guideSubtitle: 'Build a word bank, review it, and keep your own backup.', close: 'Close',
+        localNote: 'Autosaved in this browser · No account needed', appVersion: 'Nayami Lingo · Local vocabulary workbench', producerLabel: 'Created by',
+        heroEyebrow: 'YOUR VOCABULARY ARCHIVE', heroTitle: 'Give every new word\na place to stay.', heroDescription: 'Start with a language, then sort vocabulary into themed banks. Flashcards, quizzes, and statistics update as you add entries.',
+        metricLanguages: 'languages', metricBanks: 'word banks', metricWords: 'entries',
+        languagesTitle: 'My study languages', languagesSubtitle: 'Start with one language and add as many themed word banks as you need.', addLanguage: 'Add language', addLanguageTitle: 'Add a study language', languagePlaceholder: 'For example: Japanese, English, 한국어', languageNameLabel: 'Language name', create: 'Create', cancel: 'Cancel',
+        noLanguagesTitle: 'No study languages yet', noLanguagesText: 'Add a language to start organizing vocabulary. You can create multiple word banks under it.',
+        languageTag: 'STUDY LANGUAGE', banksAndWords: '{banks} banks · {words} entries', open: 'Open', editLanguage: 'Edit language', deleteLanguage: 'Delete language', deleteLanguageConfirm: 'Delete “{name}” and all its word banks, entries, and quiz records? This cannot be undone.',
+        guideLabel: 'HOW IT WORKS', learnGuide: 'Add a language, open it to create a word bank, then enter an original word and at least a translation or pronunciation; explanation is optional. You can edit or delete any language, bank, or entry. Changes are saved in this browser.',
+        breadcrumbLearn: 'Learn', breadcrumbBrowse: 'Flashcards', breadcrumbStats: 'Statistics',
+        libraryTitle: 'Question banks', librarySubtitle: 'Organize questions by topic or purpose. Each bank has its own cards, quizzes, and statistics.', addLibrary: 'Add question bank', addLibraryTitle: 'Add a question bank for {name}', libraryNameLabel: 'Question bank name', libraryPlaceholder: 'For example: Travel, Daily verbs, Work phrases', createLibrary: 'Create word bank',
+        noLibrariesTitle: 'No question banks in this language yet', noLibrariesText: 'Create a themed question bank, then add the questions you want to practice.', editLibrary: 'Edit question bank', deleteLibrary: 'Delete question bank', deleteLibraryConfirm: 'Delete “{name}” and all its entries and quiz statistics? This cannot be undone.',
+        libraryTag: 'WORD BANK', wordCount: '{count} entries', enterWords: 'Manage entries',
+        wordTitle: 'Questions', wordSubtitle: 'The question appears on the card front. The answer, pronunciation, and optional explanation appear on the back and are used in quizzes.', addWord: 'Add question', addWordTitle: 'Add a question', originalLabel: 'Question', originalPlaceholder: 'Enter the question or prompt', translationLabel: 'Answer', translationOptional: 'optional', translationPlaceholder: 'Enter the correct answer', readingLabel: 'Pronunciation / reading', readingPlaceholder: 'Enter pronunciation, reading, or transliteration', explanationLabel: 'Explanation', explanationPlaceholder: 'Add a definition, usage note, or memory cue', entryRule: 'Original word is required. Add at least a translation or pronunciation; explanation is optional.', saveWord: 'Save question',
+        noWordsTitle: 'This word bank is empty', noWordsText: 'Add an original word and at least a translation or pronunciation. Explanation is optional; then review it as a flashcard.', editWord: 'Edit entry', deleteWord: 'Delete entry', deleteWordConfirm: 'Delete “{name}”? Existing quiz history will remain, but this word will no longer appear in the per-word statistics.',
+        browseTitle: 'Flashcard library', browseSubtitle: 'Choose a language and word bank. Click any card to flip it, then click again to turn it back.', browseGuide: 'The front shows the original word; the back shows its meaning, pronunciation, and notes. A red dot marks an incorrect answer in the bank’s latest quiz; a green dot marks more than 5 lifetime correct answers. Red takes priority.',
+        reviewLegend: 'Card markers', reviewWrongMark: 'Incorrect in latest quiz', reviewMasteredMark: 'More than 5 correct answers',
+        chooseLanguage: 'Choose a language', chooseLibrary: 'Choose a word bank', backToLanguages: 'Back to languages', backToLibraries: 'Back to word banks', flashcardsTitle: 'Vocabulary cards', flipHint: 'Click to flip', cardFront: 'ORIGINAL · FRONT', cardBack: 'MEANING · BACK', noTranslation: 'No answer entered', noReading: 'No pronunciation entered',
+        quizTitle: 'Question bank quiz', quizSubtitle: 'Choose a question bank and a mode. Select the correct answer from four options for each question.', quizGuide: '20-question mode selects up to 20 entries; Entire word bank includes every entry in the bank; Custom lets you choose the count. Review mode uses only incorrect answers from the bank’s latest ended quiz.',
+        quizModeLabel: 'Quiz mode', quizModeStandard: '20 questions', quizModeAll: 'Entire word bank', quizModeCustom: 'Custom', quizModeReview: 'Review incorrect answers', reviewWrongCount: '{count} to review', customQuestionCount: 'Number of questions', quizModeHint: '20-question mode selects up to 20 entries; Entire word bank includes every entry; Custom cannot exceed the bank size. Review mode uses only incorrect answers from the latest ended quiz.', customCountInvalid: 'Enter a valid count no greater than the number of questions in this bank.', noReviewWords: 'There are no incorrect answers in this bank’s latest quiz, so review is not available yet.', startQuiz: 'Start quiz', continueQuiz: 'Continue quiz', quizLength: '{count} questions this round', quizWordCount: '{count} entries', needFourWords: 'Add at least 4 entries to start a four-choice quiz.', noBanksForQuiz: 'Create a word bank and add entries first.',
+        activeQuiz: 'You have an unfinished quiz', activeQuizDetail: '“{name}” · {answered} / {total} answered', leaveQuiz: 'Abandon this quiz', earlyFinish: 'End quiz early', earlyFinishConfirm: 'End this quiz now? Every remaining unanswered question will be counted as incorrect.', unanswered: 'Unanswered', abandonConfirm: 'Abandon the current quiz? Answers already submitted will remain in statistics. You can delete this quiz record later.',
+        questionLabel: 'Choose the meaning that best matches this word', questionCount: 'Question {current} of {total}', answeredCount: '{count} answered', answerHelp: 'Choose one meaning card. Your answer is checked and recorded immediately.', correct: 'Correct', incorrect: 'Not quite', correctAnswer: 'Correct answer', nextQuestion: 'Next question', finishQuiz: 'Finish quiz',
+        resultTitle: 'Quiz complete', resultSubtitle: 'Your result has been saved to the statistics.', resultCorrect: 'Correct', resultWrong: 'Incorrect', resultAccuracy: 'Round accuracy', viewStats: 'View statistics', chooseAnother: 'Choose another word bank',
+        statsTitle: 'Learning statistics', statsSubtitle: 'Choose a word bank to view per-word results, overall accuracy, and quiz history.', statsGuide: 'Correct and incorrect counts are calculated from saved quiz records. Deleting a quiz removes its answers from word counts and overall accuracy. Answers submitted in an unfinished quiz are included.',
+        statsChooseBank: 'Choose a word bank', noStatsTitle: 'No word bank statistics yet', noStatsText: 'After you answer some quiz questions, this page will show per-word counts and the bank’s overall accuracy.',
+        totalAttempts: 'Answers recorded', totalCorrect: 'Correct answers', totalWrong: 'Incorrect answers', overallAccuracy: 'Overall accuracy',
+        wordBreakdown: 'Word performance', wordBreakdownHelp: 'Correct and incorrect answers across all retained quiz records.', testHistory: 'Quiz history', testHistoryHelp: 'Deleting a record recalculates this bank’s accuracy.',
+        noWordStats: 'No answers yet. Per-word results will appear here after a quiz.', noSessions: 'No quiz records yet.', deleteSession: 'Delete this record', deleteSessionConfirm: 'Delete this quiz record? Its answers will be removed from per-word counts and overall accuracy.',
+        sessionCompleted: 'Completed', sessionAbandoned: 'Abandoned', sessionInProgress: 'In progress', sessionScore: '{correct} / {total} correct', dateUnknown: 'Time unknown', latestAccuracy: 'Accuracy across all retained answers',
+        helpSetupTitle: 'Set up languages and word banks', helpSetupText: 'On Learn, add a language. Open it to create a themed bank, then add an original word and at least a translation or pronunciation. Explanation is optional.',
+        helpBrowseTitle: 'Review with flip cards', helpBrowseText: 'Choose a language and bank on Flashcards. The front shows the original word; the back shows your translation, pronunciation, and explanation. A red dot marks a word answered incorrectly in that bank’s latest ended quiz. A green dot marks more than 5 lifetime correct answers. Red takes priority; cards without either condition have no dot.',
+        helpQuizTitle: 'Four-choice quiz', helpQuizText: 'Choose 20 questions (up to 20), the entire word bank, a custom count, or Review incorrect answers. Review mode includes only incorrect answers from that bank’s latest ended quiz, and its question count equals that number; it is unavailable when there are no incorrect answers. Each question has four choices. You can end a quiz early; after confirmation, every unanswered question is counted as incorrect and included in statistics. Abandoning a quiz retains only submitted answers.',
+        helpStatsTitle: 'Statistics and quiz history', helpStatsText: 'Each word accumulates correct and incorrect counts. A bank shows overall accuracy across retained answers and each quiz record. Unanswered questions count as incorrect when you end a quiz early; abandoning a quiz retains only submitted answers. Deleting a record removes its data from the totals.',
+        helpDataTitle: 'Import and export', helpDataText: 'Export downloads a JSON backup. Import data replaces all Nayami Lingo data in this browser. Import word bank only appends languages, word banks, and entries; languages with matching names are merged. Existing content and quiz records are not overwritten, and the other person’s quiz records are not imported. Your data stays in local browser storage.',
+        helpDisplayTitle: 'Language and appearance', helpDisplayText: 'Use the top controls to switch between Simplified Chinese and English, and between light and dark mode. Dark mode uses blue-grey surfaces rather than pure black.',
+        storageError: 'The browser could not save data just now. Export a backup before continuing.', saveSuccess: 'Saved', languageAdded: 'Language added', libraryAdded: 'Word bank added', wordAdded: 'Entry added',
+        exportDone: 'Backup file created', importBank: 'Import word bank', importBankPrompt: 'This will append {banks} word banks and {words} entries. Languages with matching names will be merged. Existing entries and quiz records will not be overwritten, and the other person’s quiz records will not be imported. Continue?', importBankDone: 'Added {banks} word banks and {words} entries', importBankEmpty: 'This backup contains no importable word banks or entries.', importPrompt: 'Importing replaces all Nayami Lingo data in this browser. Export a backup first. Continue?', importDone: 'Data imported', invalidBackup: 'This backup is not recognized. Choose a JSON file exported by Nayami Lingo.', importTooLarge: 'This backup file is too large to import.',
+        deleteDone: 'Deleted', switchedTheme: 'Appearance updated', switchedLanguage: 'Interface language updated',
+        emptyName: 'Enter a name first.', needGloss: 'Add at least a translation or pronunciation.', editTitle: 'Edit details', saveChanges: 'Save changes', editDialogHint: 'Save your changes; related pages and statistics will update immediately.', editSuccess: 'Changes saved',
+        titleWord: 'Question', titleTranslation: 'Answer', titleReading: 'Pronunciation / reading', titleExplanation: 'Explanation',
+        guideIntro: 'A quick tour of the main Nayami Lingo workflow.',
+        importReplaceNote: 'Importing replaces current data', remove: 'Delete',
+        quizQuestionPrompt: 'Choose the best matching answer and explanation', bankStatsFor: 'Word bank statistics · {name}',
+        correctShort: '✓', wrongShort: '×', accuracyDash: '—',
+        invalidLanguageData: 'The backup is incomplete or has an invalid format.',
+        noAnswerDetails: 'There is no meaning text for this entry.'
+      }
+    };
+
+    const defaults = () => ({
+      version: 1, lang: 'zh', theme: 'light', languages: [], libraries: [], words: [], sessions: [], activeQuizId: null, lastCompletedSessionId: null
+    });
+    function normalizeLoaded(raw) {
+      const base = defaults();
+      if (!raw || typeof raw !== 'object') return base;
+      return {
+        version: 1,
+        lang: raw.lang === 'en' ? 'en' : 'zh',
+        theme: raw.theme === 'dark' ? 'dark' : 'light',
+        languages: Array.isArray(raw.languages) ? raw.languages : [],
+        libraries: Array.isArray(raw.libraries) ? raw.libraries : [],
+        words: Array.isArray(raw.words) ? raw.words : [],
+        sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
+        activeQuizId: typeof raw.activeQuizId === 'string' ? raw.activeQuizId : null,
+        lastCompletedSessionId: typeof raw.lastCompletedSessionId === 'string' ? raw.lastCompletedSessionId : null
+      };
+    }
+    function loadState() {
+      try { return normalizeLoaded(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')); }
+      catch (_) { return defaults(); }
+    }
+    let state = loadState();
+    let lastPersistedSnapshot = JSON.stringify(state);
+    const ui = {
+      view: 'learn', learnLanguageId: null, learnLibraryId: null,
+      browseLanguageId: null, browseLibraryId: null, statsLibraryId: null,
+      forms: { language: false, library: false, word: false },
+      flipped: new Set(), showLastResult: false, editing: null
+    };
+    let toastTimer = null;
+    let storageWarned = false;
+
+    function t(key, vars = {}) {
+      const dict = COPY[state.lang] || COPY.zh;
+      const value = dict[key] !== undefined ? dict[key] : (COPY.zh[key] !== undefined ? COPY.zh[key] : key);
+      return String(value).replace(/\{(\w+)\}/g, (_, name) => vars[name] === undefined ? '' : String(vars[name]));
+    }
+    function esc(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+    }
+    function rich(value) { return esc(value).replace(/\r?\n/g, '<br>'); }
+    function uid() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+      return 'nl-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+    }
+    function isoNow() { return new Date().toISOString(); }
+    function persist() {
+      try {
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        lastPersistedSnapshot = serialized;
+        storageWarned = false;
+        return true;
+      } catch (_) {
+        try { state = JSON.parse(lastPersistedSnapshot) || defaults(); } catch (_) { state = defaults(); }
+        if (!storageWarned) { storageWarned = true; toast(t('storageError')); }
+        return false;
+      }
+    }
+    function toast(message) {
+      const node = document.getElementById('toast');
+      if (!node) return;
+      node.textContent = message;
+      node.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => node.classList.remove('visible'), 2600);
+    }
+    function getLanguage(id) { return state.languages.find(item => item.id === id); }
+    function getLibrary(id) { return state.libraries.find(item => item.id === id); }
+    function getWord(id) { return state.words.find(item => item.id === id); }
+    function getWords(libraryId) { return state.words.filter(item => item.libraryId === libraryId); }
+    function getLibraries(languageId) { return state.libraries.filter(item => item.languageId === languageId); }
+    function getSession(id) { return state.sessions.find(item => item.id === id); }
+    function formatDate(value) {
+      if (!value) return t('dateUnknown');
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return t('dateUnknown');
+      const locale = state.lang === 'zh' ? 'zh-CN' : 'en-GB';
+      try { return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date); }
+      catch (_) { return date.toLocaleString(); }
+    }
+    function pct(correct, total) { return total ? Math.round(correct / total * 100) + '%' : '—'; }
+    function shuffle(list) {
+      const a = list.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function libraryTotals(libraryId) {
+      const sessions = state.sessions.filter(s => s.libraryId === libraryId);
+      const attempts = sessions.flatMap(s => Array.isArray(s.attempts) ? s.attempts : []);
+      const correct = attempts.filter(a => a.correct).length;
+      return { attempts: attempts.length, correct, wrong: attempts.length - correct, accuracy: pct(correct, attempts.length) };
+    }
+    function wordTotals(libraryId) {
+      const totals = new Map();
+      for (const session of state.sessions) {
+        if (session.libraryId !== libraryId) continue;
+        for (const attempt of (session.attempts || [])) {
+          if (!attempt.wordId) continue;
+          const current = totals.get(attempt.wordId) || { correct: 0, wrong: 0 };
+          if (attempt.correct) current.correct += 1; else current.wrong += 1;
+          totals.set(attempt.wordId, current);
+        }
+      }
+      return totals;
+    }
+    function latestCompletedSession(libraryId) {
+      return state.sessions.filter(session => session.libraryId === libraryId && (session.status === 'completed' || session.status === 'abandoned') && Array.isArray(session.attempts) && session.attempts.length)
+        .slice().sort((a, b) => String(b.finishedAt || b.startedAt || '').localeCompare(String(a.finishedAt || a.startedAt || '')))[0] || null;
+    }
+    function latestWrongWordIds(libraryId) {
+      const latest = latestCompletedSession(libraryId);
+      if (!latest) return [];
+      return Array.from(new Set((latest.attempts || []).filter(attempt => !attempt.correct && attempt.wordId && getWord(attempt.wordId)).map(attempt => attempt.wordId)));
+    }
+    function cardMarker(wordId, wrongIds, totals) {
+      if (wrongIds.has(wordId)) return `<span class="card-status-dot wrong" title="${esc(t('reviewWrongMark'))}" aria-label="${esc(t('reviewWrongMark'))}"></span>`;
+      const wordTotal = totals.get(wordId);
+      if (wordTotal && wordTotal.correct > 5) return `<span class="card-status-dot mastered" title="${esc(t('reviewMasteredMark'))}" aria-label="${esc(t('reviewMasteredMark'))}"></span>`;
+      return '';
+    }
+    function sessionScore(session) {
+      const attempts = session && Array.isArray(session.attempts) ? session.attempts : [];
+      return { total: attempts.length, correct: attempts.filter(a => a.correct).length, wrong: attempts.filter(a => !a.correct).length };
+    }
+    function icon(name) {
+      const paths = {
+        moon: '<path d="M20.2 14.1A8.5 8.5 0 0 1 9.9 3.8 8.7 8.7 0 1 0 20.2 14.1Z"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+        download: '<path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 16v4h14v-4"/>',
+        upload: '<path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M5 14v6h14v-6"/>',
+        help: '<circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1.1 1-1.7 1.3-1.7 2.8M12 17h.01"/>',
+        arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+        trash: '<path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+        edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        back: '<path d="m15 18-6-6 6-6M9 12h12"/>',
+        check: '<path d="m5 12 4 4L19 6"/>',
+        book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8"/>',
+        cards: '<rect x="4" y="5" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12M7.5 10h6M7.5 14h5"/>',
+        chart: '<path d="M4 20V4m0 16h17"/><path d="m7 15 4-4 3 2 5-7"/>',
+        quiz: '<path d="M8 4h11v17H6V6a2 2 0 0 1 2-2Z"/><path d="M9 9h6m-6 4h7m-7 4h4M4 7h4"/>',
+        close: '<path d="m6 6 12 12M18 6 6 18"/>',
+        bookPlus: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8"/><path d="M16 10v6M13 13h6"/>'
+      };
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || '') + '</svg>';
+    }
+
+    function renderHeader() {
+      const navItems = [
+        ['learn', 'navLearn', 'book'], ['browse', 'navBrowse', 'cards'], ['quiz', 'navQuiz', 'quiz'], ['stats', 'navStats', 'chart']
+      ];
+      document.getElementById('appHeader').innerHTML = `
+        <div class="header-inner">
+          <a class="brand" href="#learn" data-action="navigate" data-view="learn" aria-label="Nayami Lingo">
+            <span class="brand-copy"><strong>Nayami <em>Lingo</em></strong><small>${esc(t('tagline'))}</small></span>
+          </a>
+          <nav class="main-nav" aria-label="${esc(t('appTitle'))}">
+            ${navItems.map(([view, key, glyph]) => `<button class="nav-item" type="button" data-action="navigate" data-view="${view}" aria-current="${ui.view === view ? 'page' : 'false'}">${icon(glyph)}<span>${esc(t(key))}</span></button>`).join('')}
+          </nav>
+          <div class="header-tools">
+            <div class="lang-switch" role="group" aria-label="Interface language">
+              <button type="button" data-action="set-language" data-language="zh" aria-pressed="${state.lang === 'zh'}" title="${esc(t('langZhTitle'))}">中</button>
+              <button type="button" data-action="set-language" data-language="en" aria-pressed="${state.lang === 'en'}" title="${esc(t('langEnTitle'))}">EN</button>
+            </div>
+            <button class="icon-button" type="button" data-action="toggle-theme" title="${esc(state.theme === 'dark' ? t('themeToLight') : t('themeToDark'))}" aria-label="${esc(state.theme === 'dark' ? t('themeToLight') : t('themeToDark'))}">${icon(state.theme === 'dark' ? 'sun' : 'moon')}</button>
+            <button class="icon-button" type="button" data-action="export" title="${esc(t('exportData'))}" aria-label="${esc(t('exportData'))}">${icon('download')}</button>
+            <button class="icon-button" type="button" data-action="trigger-import" title="${esc(t('importData'))}" aria-label="${esc(t('importData'))}">${icon('upload')}</button>
+            <button class="icon-button" type="button" data-action="trigger-import-bank" title="${esc(t('importBank'))}" aria-label="${esc(t('importBank'))}">${icon('bookPlus')}</button>
+            <button class="icon-button" type="button" data-action="open-guide" title="${esc(t('openGuide'))}" aria-label="${esc(t('openGuide'))}">${icon('help')}</button>
+          </div>
+        </div>`;
+    }
+    function renderFooter() {
+      document.getElementById('appFooter').innerHTML = `<span><i class="status-dot" aria-hidden="true"></i>${esc(t('localNote'))}</span><span class="footer-credit"><span>${esc(t('appVersion'))}</span><a href="mailto:nayami8859@gmail.com">${esc(t('producerLabel'))}：nayami8859@gmail.com</a><span style="color:var(--faint);font-size:.7rem;margin-top:2px">Akane_Asaori</span></span>`;
+    }
+    function guideStrip(textKey) {
+      return `<aside class="guide-strip"><span class="guide-mark" aria-hidden="true">i</span><p><strong>${esc(t('guideLabel'))}.</strong> ${esc(t(textKey))}</p></aside>`;
+    }
+    function emptyState(title, text, mark = '字') {
+      return `<div class="empty-state"><div><span class="empty-mark" aria-hidden="true">${esc(mark)}</span><h3>${esc(title)}</h3><p>${esc(text)}</p></div></div>`;
+    }
+    function heading(eyebrow, title, subtitle = '') {
+      return `<header class="page-title"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1>${subtitle ? `<p class="subheading">${esc(subtitle)}</p>` : ''}</header>`;
+    }
+    function languageCard(language) {
+      const banks = getLibraries(language.id);
+      const count = banks.reduce((sum, bank) => sum + getWords(bank.id).length, 0);
+      const first = Array.from(String(language.name || '字'))[0] || '字';
+      return `<article class="language-card">
+        <div class="language-card-top"><span class="language-symbol" aria-hidden="true">${esc(first)}</span><div class="card-tool-group"><button class="tiny-action" type="button" data-action="edit-language" data-id="${esc(language.id)}" title="${esc(t('editLanguage'))}" aria-label="${esc(t('editLanguage'))}: ${esc(language.name)}">${icon('edit')}</button><button class="tiny-action" type="button" data-action="delete-language" data-id="${esc(language.id)}" title="${esc(t('deleteLanguage'))}" aria-label="${esc(t('deleteLanguage'))}: ${esc(language.name)}">${icon('trash')}</button></div></div>
+        <p class="eyebrow" style="margin-top:16px">${esc(t('languageTag'))}</p><h3>${esc(language.name)}</h3><p class="card-meta">${esc(t('banksAndWords', { banks: banks.length, words: count }))}</p>
+        <div class="card-actions"><button class="card-open" type="button" data-action="open-language" data-id="${esc(language.id)}">${esc(t('open'))}<span class="card-arrow">${icon('arrow')}</span></button><span class="bank-mark">${banks.length} ${esc(state.lang === 'zh' ? '题库' : 'BANKS')}</span></div>
+      </article>`;
+    }
+    function bankCard(library) {
+      const count = getWords(library.id).length;
+      return `<article class="bank-card">
+        <div class="language-card-top"><span class="language-symbol" aria-hidden="true">${icon('book')}</span><div class="card-tool-group"><button class="tiny-action" type="button" data-action="edit-library" data-id="${esc(library.id)}" title="${esc(t('editLibrary'))}" aria-label="${esc(t('editLibrary'))}: ${esc(library.name)}">${icon('edit')}</button><button class="tiny-action" type="button" data-action="delete-library" data-id="${esc(library.id)}" title="${esc(t('deleteLibrary'))}" aria-label="${esc(t('deleteLibrary'))}: ${esc(library.name)}">${icon('trash')}</button></div></div>
+        <p class="eyebrow" style="margin-top:16px">${esc(t('libraryTag'))}</p><h3>${esc(library.name)}</h3><p class="card-meta">${esc(t('wordCount', { count }))}</p>
+        <div class="card-actions"><button class="card-open" type="button" data-action="open-library" data-id="${esc(library.id)}">${esc(t('enterWords'))}<span class="card-arrow">${icon('arrow')}</span></button><span class="bank-mark">${String(count).padStart(2, '0')} ${esc(state.lang === 'zh' ? '题目' : 'WORDS')}</span></div>
+      </article>`;
+    }
+    function librarySelectionCard(library, action, isQuiz = false) {
+      const language = getLanguage(library.languageId);
+      const count = getWords(library.id).length;
+      const word = Array.from(String(library.name || '字'))[0] || '字';
+      if (isQuiz) {
+        const qCount = Math.min(20, count);
+        const reviewCount = latestWrongWordIds(library.id).length;
+        const enabled = count >= 4;
+        return `<article class="quiz-bank-card">
+          <div class="quiz-bank-copy"><span class="bank-mark">${esc(language ? language.name : '')}</span><h3>${esc(library.name)}</h3><p>${esc(t('quizWordCount', { count }))} · ${esc(t('quizLength', { count: qCount }))} · ${esc(t('reviewWrongCount', { count: reviewCount }))}</p></div>
+          <div class="quiz-bank-actions"><button class="button ${enabled ? '' : 'secondary'} small" type="button" data-action="start-quiz" data-id="${esc(library.id)}" ${enabled ? '' : 'disabled'}>${esc(t('startQuiz'))}${icon('arrow')}</button>${enabled ? '' : `<span class="disabled-note">${esc(t('needFourWords'))}</span>`}</div>
+        </article>`;
+      }
+      return `<button class="selection-card" type="button" data-action="${action}" data-id="${esc(library.id)}">
+        <span class="bank-mark">${esc(language ? language.name : t('libraryTag'))}</span><span><h3>${esc(library.name)}</h3><p>${esc(t('wordCount', { count }))}</p></span>
+        <span class="selection-card-footer"><span>${esc(t('open'))}</span><span>${icon('arrow')}</span></span>
+      </button>`;
+    }
+    function renderLearn() {
+      if (ui.learnLanguageId && !getLanguage(ui.learnLanguageId)) { ui.learnLanguageId = null; ui.learnLibraryId = null; }
+      if (ui.learnLibraryId && !getLibrary(ui.learnLibraryId)) ui.learnLibraryId = null;
+      const languageCount = state.languages.length;
+      const libraryCount = state.libraries.length;
+      const wordCount = state.words.length;
+      let top = '';
+      if (!ui.learnLanguageId) {
+        top = `<section class="learn-hero" aria-labelledby="heroTitle">
+          <div class="hero-copy"><p class="eyebrow">${esc(t('heroEyebrow'))}</p><h1 class="hero-title" id="heroTitle">${rich(t('heroTitle'))}</h1><p class="hero-description">${esc(t('heroDescription'))}</p>
+            <div class="hero-stats"><span class="hero-stat"><strong>${languageCount}</strong>${esc(t('metricLanguages'))}</span><span class="hero-stat"><strong>${libraryCount}</strong>${esc(t('metricBanks'))}</span><span class="hero-stat"><strong>${wordCount}</strong>${esc(t('metricWords'))}</span></div>
+          </div><div class="hero-art" aria-hidden="true"><div class="index-slip slip-one"><span>WORD / 01</span><strong>語</strong><span>NAYAMI LINGO</span></div><div class="index-slip slip-two"><span>MEANING / 02</span><strong>字</strong><span>YOUR ARCHIVE</span></div><div class="index-slip slip-three"><span>NOTE / 03</span><strong>A</strong><span>KEEP LEARNING</span></div></div>
+        </section>
+        ${guideStrip('learnGuide')}
+        <section class="content-section"><div class="section-heading"><div><p class="eyebrow">${esc(t('metricLanguages').toUpperCase())}</p><h2>${esc(t('languagesTitle'))}</h2><p>${esc(t('languagesSubtitle'))}</p></div><button class="button" type="button" data-action="toggle-language-form" aria-expanded="${ui.forms.language}"><span class="plus">+</span>${esc(t('addLanguage'))}</button></div>
+          ${ui.forms.language ? `<form class="inline-form" data-form="language"><div class="field"><label for="languageName">${esc(t('languageNameLabel'))}</label><input id="languageName" name="name" maxlength="48" placeholder="${esc(t('languagePlaceholder'))}" required autocomplete="off"></div><div class="form-actions"><button class="button" type="submit">${icon('plus')}${esc(t('create'))}</button><button class="button ghost" type="button" data-action="cancel-language-form">${esc(t('cancel'))}</button></div></form>` : ''}
+          ${state.languages.length ? `<div class="cards-grid">${state.languages.map(languageCard).join('')}</div>` : emptyState(t('noLanguagesTitle'), t('noLanguagesText'))}
+        </section>`;
+        return top;
+      }
+      const language = getLanguage(ui.learnLanguageId);
+      if (!ui.learnLibraryId) {
+        const banks = getLibraries(language.id);
+        return `<div class="breadcrumbs"><button type="button" data-action="learn-home">${esc(t('breadcrumbLearn'))}</button><span>/</span><span>${esc(language.name)}</span></div>
+          ${heading(t('libraryTitle').toUpperCase(), language.name, t('librarySubtitle'))}
+          ${guideStrip('learnGuide')}
+          <section class="content-section"><div class="section-heading"><div><p class="eyebrow">${esc(t('metricBanks').toUpperCase())}</p><h2>${esc(t('libraryTitle'))}</h2><p>${esc(t('librarySubtitle'))}</p></div><button class="button" type="button" data-action="toggle-library-form" aria-expanded="${ui.forms.library}"><span class="plus">+</span>${esc(t('addLibrary'))}</button></div>
+            ${ui.forms.library ? `<form class="inline-form" data-form="library"><div class="field"><label for="libraryName">${esc(t('libraryNameLabel'))}</label><input id="libraryName" name="name" maxlength="64" placeholder="${esc(t('libraryPlaceholder'))}" required autocomplete="off"></div><div class="form-actions"><button class="button" type="submit">${icon('plus')}${esc(t('createLibrary'))}</button><button class="button ghost" type="button" data-action="cancel-library-form">${esc(t('cancel'))}</button></div></form>` : ''}
+            ${banks.length ? `<div class="cards-grid">${banks.map(bankCard).join('')}</div>` : emptyState(t('noLibrariesTitle'), t('noLibrariesText'), '簿')}
+          </section>`;
+      }
+      const library = getLibrary(ui.learnLibraryId);
+      const words = getWords(library.id);
+      return `<div class="breadcrumbs"><button type="button" data-action="learn-home">${esc(t('breadcrumbLearn'))}</button><span>/</span><button type="button" data-action="learn-back-language">${esc(language.name)}</button><span>/</span><span>${esc(library.name)}</span></div>
+        ${heading(t('wordTitle').toUpperCase(), library.name, t('wordSubtitle'))}
+        ${guideStrip('learnGuide')}
+        <section class="content-section"><div class="section-heading"><div><p class="eyebrow">${esc(t('wordCount', { count: words.length }).toUpperCase())}</p><h2>${esc(t('addWordTitle'))}</h2><p>${esc(t('wordSubtitle'))}</p></div><button class="button" type="button" data-action="toggle-word-form" aria-expanded="${ui.forms.word}"><span class="plus">+</span>${esc(t('addWord'))}</button></div>
+          ${ui.forms.word ? `<form class="word-form-panel" data-form="word"><div class="form-grid">
+            <div class="field"><label for="wordOriginal">${esc(t('originalLabel'))}</label><input id="wordOriginal" name="original" maxlength="2000" placeholder="${esc(t('originalPlaceholder'))}" required autocomplete="off"></div>
+            <div class="field"><label for="wordTranslation">${esc(t('translationLabel'))}<span class="optional">${esc(t('translationOptional'))}</span></label><input id="wordTranslation" name="translation" maxlength="180" placeholder="${esc(t('translationPlaceholder'))}" autocomplete="off"></div>
+            <div class="field"><label for="wordReading">${esc(t('readingLabel'))}<span class="optional">${esc(t('translationOptional'))}</span></label><input id="wordReading" name="reading" maxlength="180" placeholder="${esc(t('readingPlaceholder'))}" autocomplete="off"></div>
+            <div class="field full"><label for="wordExplanation">${esc(t('explanationLabel'))}<span class="optional">${esc(t('translationOptional'))}</span></label><textarea id="wordExplanation" name="explanation" maxlength="1200" placeholder="${esc(t('explanationPlaceholder'))}"></textarea></div>
+          </div><div class="form-footer"><p class="form-note">${esc(t('entryRule'))}</p><div><button class="button" type="submit">${icon('check')}${esc(t('saveWord'))}</button> <button class="button ghost" type="button" data-action="cancel-word-form">${esc(t('cancel'))}</button></div></div></form>` : ''}
+          ${words.length ? `<div class="word-list">${words.slice().sort((a,b) => (a.createdAt || '').localeCompare(b.createdAt || '')).map(word => `<article class="word-row"><div class="word-row-main"><strong>${esc(word.original)}</strong>${word.reading ? `<span class="reading">${esc(word.reading)}</span>` : ''}${word.translation ? `<span class="translation">${esc(word.translation)}</span>` : ''}${word.explanation ? `<p>${rich(word.explanation)}</p>` : ''}</div><div class="word-row-actions"><button class="tiny-action" type="button" data-action="edit-word" data-id="${esc(word.id)}" title="${esc(t('editWord'))}" aria-label="${esc(t('editWord'))}: ${esc(word.original)}">${icon('edit')}</button><button class="tiny-action" type="button" data-action="delete-word" data-id="${esc(word.id)}" title="${esc(t('deleteWord'))}" aria-label="${esc(t('deleteWord'))}: ${esc(word.original)}">${icon('trash')}</button></div></article>`).join('')}</div>` : emptyState(t('noWordsTitle'), t('noWordsText'), '語')}
+        </section>`;
+    }
+    function renderBrowse() {
+      if (ui.browseLanguageId && !getLanguage(ui.browseLanguageId)) { ui.browseLanguageId = null; ui.browseLibraryId = null; }
+      if (ui.browseLibraryId && !getLibrary(ui.browseLibraryId)) ui.browseLibraryId = null;
+      const top = `${heading(t('browseTitle').toUpperCase(), t('browseTitle'), t('browseSubtitle'))}${guideStrip('browseGuide')}`;
+      if (!ui.browseLanguageId) {
+        return `${top}<div class="section-heading"><div><p class="eyebrow">${esc(t('chooseLanguage').toUpperCase())}</p><h2>${esc(t('chooseLanguage'))}</h2></div></div>${state.languages.length ? `<div class="selection-grid">${state.languages.map(language => `<button class="selection-card" type="button" data-action="browse-language" data-id="${esc(language.id)}"><span class="bank-mark">${esc(t('languageTag'))}</span><span><h3>${esc(language.name)}</h3><p>${esc(t('banksAndWords', { banks: getLibraries(language.id).length, words: getLibraries(language.id).reduce((n,b)=>n+getWords(b.id).length,0) }))}</p></span><span class="selection-card-footer"><span>${esc(t('chooseLibrary'))}</span>${icon('arrow')}</span></button>`).join('')}</div>` : emptyState(t('noLanguagesTitle'), t('noLanguagesText'))}`;
+      }
+      const language = getLanguage(ui.browseLanguageId);
+      if (!ui.browseLibraryId) {
+        const banks = getLibraries(language.id);
+        return `${top}<div class="breadcrumbs browse-crumb"><button type="button" data-action="back-browse-languages">${esc(t('backToLanguages'))}</button><span>/</span><span>${esc(language.name)}</span></div><div class="section-heading"><div><p class="eyebrow">${esc(t('chooseLibrary').toUpperCase())}</p><h2>${esc(language.name)}</h2></div></div>${banks.length ? `<div class="selection-grid">${banks.map(bank => librarySelectionCard(bank, 'browse-library')).join('')}</div>` : emptyState(t('noLibrariesTitle'), t('noLibrariesText'), '簿')}`;
+      }
+      const library = getLibrary(ui.browseLibraryId);
+      const words = getWords(library.id);
+      const wrongIds = new Set(latestWrongWordIds(library.id));
+      const totals = wordTotals(library.id);
+      return `${top}<div class="breadcrumbs browse-crumb"><button type="button" data-action="back-browse-languages">${esc(t('backToLanguages'))}</button><span>/</span><button type="button" data-action="back-browse-banks">${esc(language.name)}</button><span>/</span><span>${esc(library.name)}</span></div><div class="section-heading"><div><p class="eyebrow">${esc(t('wordCount', { count: words.length }).toUpperCase())}</p><h2>${esc(library.name)}</h2><p>${esc(t('flipHint'))}</p><p class="marker-legend"><span><i class="card-status-dot wrong"></i>${esc(t('reviewWrongMark'))}</span><span><i class="card-status-dot mastered"></i>${esc(t('reviewMasteredMark'))}</span></p></div></div>${words.length ? `<div class="flip-grid">${words.map(word => {
+        const flipped = ui.flipped.has(word.id);
+        return `<button class="flip-card" type="button" data-action="flip-card" data-id="${esc(word.id)}" aria-pressed="${flipped}" aria-label="${esc(word.original)} — ${esc(t('flipHint'))}"><span class="flip-card-inner ${flipped ? 'is-flipped' : ''}">${cardMarker(word.id, wrongIds, totals)}
+          <span class="flip-face front" aria-hidden="${flipped ? 'true' : 'false'}"><span class="flip-label">${esc(t('cardFront'))}</span><strong class="flip-front-word">${esc(word.original)}</strong><span class="flip-hint">${esc(t('flipHint'))} ${icon('arrow')}</span></span>
+          <span class="flip-face back" aria-hidden="${flipped ? 'false' : 'true'}"><span class="flip-label">${esc(t('cardBack'))}</span><span class="flip-back-content">${word.translation ? `<strong>${esc(word.translation)}</strong>` : `<strong>${esc(t('noTranslation'))}</strong>`}${word.reading ? `<span class="reading">${esc(word.reading)}</span>` : ''}${word.explanation ? `<span class="explanation">${rich(word.explanation)}</span>` : ''}</span><span class="flip-hint">${esc(t('flipHint'))}</span></span>
+        </span></button>`;
+      }).join('')}</div>` : emptyState(t('noWordsTitle'), t('noWordsText'), '語')}`;
+    }
+    function answerCardMarkup(word) {
+      if (!word) return `<div class="option-copy"><strong>${esc(t('noTranslation'))}</strong><p>${esc(t('noAnswerDetails'))}</p></div>`;
+      return `<div class="option-copy">${word.translation ? `<strong>${esc(word.translation)}</strong>` : `<strong>${esc(t('noTranslation'))}</strong>`}${word.reading ? `<span class="reading">${esc(word.reading)}</span>` : ''}${word.explanation ? `<p>${rich(word.explanation)}</p>` : ''}</div>`;
+    }
+    function quizPicker() {
+      const banks = state.libraries.filter(lib => getLanguage(lib.languageId));
+      return `<div class="section-heading"><div><p class="eyebrow">${esc(t('chooseLibrary').toUpperCase())}</p><h2>${esc(t('chooseLibrary'))}</h2><p>${esc(t('quizSubtitle'))}</p></div></div>
+        <div class="word-form-panel quiz-mode-panel"><div class="form-grid"><div class="field"><label for="quizMode">${esc(t('quizModeLabel'))}</label><select id="quizMode" name="quizMode"><option value="standard">${esc(t('quizModeStandard'))}</option><option value="all">${esc(t('quizModeAll'))}</option><option value="custom">${esc(t('quizModeCustom'))}</option><option value="review">${esc(t('quizModeReview'))}</option></select></div><div class="field"><label for="quizCustomCount">${esc(t('customQuestionCount'))}</label><input id="quizCustomCount" type="number" min="1" max="500" value="20" inputmode="numeric"></div></div><p class="form-note">${esc(t('quizModeHint'))}</p></div>
+        ${banks.length ? `<div class="quiz-picker">${banks.map(lib => librarySelectionCard(lib, '', true)).join('')}</div>` : emptyState(t('noStatsTitle'), t('noBanksForQuiz'), '測')}`;
+    }
+    function quizResult(session) {
+      const score = sessionScore(session);
+      const total = session.questionIds.length;
+      return `<section class="result-panel"><div class="result-seal" aria-hidden="true">${icon('check')}</div><p class="eyebrow">${esc(t('resultTitle').toUpperCase())}</p><h2>${esc(t('resultTitle'))}</h2><p>${esc(t('resultSubtitle'))} · ${esc(session.bankNameSnapshot || (getLibrary(session.libraryId) || {}).name || '')}</p>
+        <div class="result-metrics"><div class="result-metric"><strong>${score.correct}</strong><span>${esc(t('resultCorrect'))}</span></div><div class="result-metric"><strong>${score.wrong}</strong><span>${esc(t('resultWrong'))}</span></div><div class="result-metric"><strong>${pct(score.correct, score.total)}</strong><span>${esc(t('resultAccuracy'))}</span></div></div>
+        <div class="form-actions" style="display:flex;justify-content:center;gap:9px;flex-wrap:wrap"><button class="button" type="button" data-action="show-quiz-picker">${esc(t('chooseAnother'))}${icon('arrow')}</button><button class="button secondary" type="button" data-action="view-quiz-stats" data-id="${esc(session.libraryId)}">${esc(t('viewStats'))}${icon('chart')}</button></div>
+      </section>`;
+    }
+    function renderQuizSession(session) {
+      const library = getLibrary(session.libraryId);
+      const targetId = session.questionIds[session.index];
+      const target = getWord(targetId);
+      if (!target || !library) return `<div class="empty-state"><div><span class="empty-mark">!</span><h3>${esc(t('invalidLanguageData'))}</h3><p>${esc(t('noBanksForQuiz'))}</p><button class="button secondary small" type="button" data-action="abandon-quiz">${esc(t('leaveQuiz'))}</button></div></div>`;
+      const total = session.questionIds.length;
+      const answered = session.attempts.length;
+      const selected = session.selectedId;
+      const selectedAttempt = selected ? session.attempts.find(a => a.questionIndex === session.index) : null;
+      const correctId = target.id;
+      const currentOptions = Array.isArray(session.optionIds) ? session.optionIds : [];
+      const lastQuestion = session.index >= total - 1;
+      const correctWord = getWord(correctId);
+      const options = currentOptions.map((id, i) => {
+        const word = getWord(id);
+        const isCorrect = !!selected && id === correctId;
+        const isWrong = !!selected && id === selected && id !== correctId;
+        return `<button class="answer-option ${isCorrect ? 'is-correct' : ''} ${isWrong ? 'is-wrong' : ''}" type="button" data-action="answer-quiz" data-id="${esc(id)}" ${selected ? 'disabled' : ''}><span class="option-letter">${String.fromCharCode(65 + i)}</span>${answerCardMarkup(word)}</button>`;
+      }).join('');
+      let feedback = '';
+      if (selected && selectedAttempt) {
+        const ok = selectedAttempt.correct;
+        feedback = `<div class="quiz-feedback ${ok ? 'correct' : 'incorrect'}"><span class="guide-mark" aria-hidden="true">${ok ? '✓' : '!'}</span><div><strong>${esc(ok ? t('correct') : t('incorrect'))}${ok ? '' : ' · ' + esc(t('correctAnswer'))}</strong>${ok ? '' : `<p>${answerCardMarkup(correctWord)}</p>`}</div></div>`;
+      }
+      const progress = Math.round((answered / total) * 100);
+      return `<div class="quiz-board"><div class="quiz-topline"><span>${esc(t('questionCount', { current: session.index + 1, total }))}</span><span>${esc(t('answeredCount', { count: answered }))}</span></div><div class="quiz-progress" aria-label="${esc(t('answeredCount', { count: answered }))}"><span style="width:${progress}%"></span></div>
+        <p class="question-kicker">${esc(t('questionLabel'))}</p><div class="question-word"><h2>${esc(target.original)}</h2></div>
+        <div class="answer-grid">${options}</div>${feedback}
+        <div class="quiz-controls"><span class="left-note">${esc(t('answerHelp'))}</span>${selected ? `<button class="button" type="button" data-action="${lastQuestion ? 'finish-quiz' : 'next-question'}">${esc(lastQuestion ? t('finishQuiz') : t('nextQuestion'))}${icon(lastQuestion ? 'check' : 'arrow')}</button>` : ''}</div>
+      </div><div class="quiz-controls" style="max-width:900px;margin:13px auto 0"><span class="left-note">${esc(library.name)} · ${esc(session.mode === 'all' ? t('quizModeAll') : session.mode === 'custom' ? t('quizModeCustom') : session.mode === 'review' ? t('quizModeReview') : t('quizModeStandard'))} · ${esc(t('quizLength', { count: total }))}</span><div style="display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end">${answered < total ? `<button class="button secondary small" type="button" data-action="early-finish-quiz">${esc(t('earlyFinish'))}${icon('check')}</button>` : ''}<button class="button ghost small" type="button" data-action="abandon-quiz">${esc(t('leaveQuiz'))}</button></div></div>`;
+    }
+    function renderQuiz() {
+      const active = state.activeQuizId ? getSession(state.activeQuizId) : null;
+      const top = `${heading(t('quizTitle').toUpperCase(), t('quizTitle'), t('quizSubtitle'))}${guideStrip('quizGuide')}`;
+      if (active && active.status === 'inProgress') return `${top}${renderQuizSession(active)}`;
+      if (ui.showLastResult && state.lastCompletedSessionId) {
+        const last = getSession(state.lastCompletedSessionId);
+        if (last) return `${top}${quizResult(last)}${quizPicker()}`;
+      }
+      return `${top}${quizPicker()}`;
+    }
+    function sessionStatus(session) {
+      if (session.status === 'completed') return t('sessionCompleted');
+      if (session.status === 'abandoned') return t('sessionAbandoned');
+      return t('sessionInProgress');
+    }
+    function statsLibraryPicker() {
+      const banks = state.libraries.filter(lib => getLanguage(lib.languageId));
+      if (!banks.length) return emptyState(t('noStatsTitle'), t('noStatsText'), '統');
+      return `<div class="section-heading"><div><p class="eyebrow">${esc(t('statsChooseBank').toUpperCase())}</p><h2>${esc(t('statsChooseBank'))}</h2></div></div><div class="selection-grid">${banks.map(lib => librarySelectionCard(lib, 'select-stats-library')).join('')}</div>`;
+    }
+    function renderStatsDetails(library) {
+      const totals = libraryTotals(library.id);
+      const words = getWords(library.id);
+      const perWord = wordTotals(library.id);
+      const sessions = state.sessions.filter(s => s.libraryId === library.id).slice().sort((a,b) => (b.startedAt || '').localeCompare(a.startedAt || ''));
+      const wordRows = words.map(word => {
+        const score = perWord.get(word.id) || { correct: 0, wrong: 0 };
+        return `<div class="word-stat-row"><div class="word-stat-copy"><strong>${esc(word.original)}</strong><small>${esc(word.translation || word.reading || word.explanation || '')}</small></div><div class="word-stat-count"><span class="good">${esc(t('correctShort'))} ${score.correct}</span><span class="bad">${esc(t('wrongShort'))} ${score.wrong}</span></div><div class="card-tool-group"><button class="tiny-action" type="button" data-action="edit-word" data-id="${esc(word.id)}" title="${esc(t('editWord'))}" aria-label="${esc(t('editWord'))}: ${esc(word.original)}">${icon('edit')}</button><button class="tiny-action" type="button" data-action="delete-word" data-id="${esc(word.id)}" title="${esc(t('deleteWord'))}" aria-label="${esc(t('deleteWord'))}: ${esc(word.original)}">${icon('trash')}</button></div></div>`;
+      }).join('');
+      const sessionRows = sessions.map(session => {
+        const score = sessionScore(session);
+        const fullTotal = Array.isArray(session.questionIds) ? session.questionIds.length : score.total;
+        return `<article class="session-row"><div class="session-row-main"><strong>${esc(sessionStatus(session))} · ${esc(formatDate(session.finishedAt || session.startedAt))}</strong><small>${esc(t('sessionScore', { correct: score.correct, total: score.total }))}${session.status === 'inProgress' ? ` · ${esc(t('questionCount', { current: Math.min(session.index + 1, fullTotal), total: fullTotal }))}` : ''}</small></div><div class="session-score"><span>${esc(pct(score.correct, score.total))}</span><button class="tiny-action" type="button" data-action="delete-session" data-id="${esc(session.id)}" title="${esc(t('deleteSession'))}" aria-label="${esc(t('deleteSession'))}">${icon('trash')}</button></div></article>`;
+      }).join('');
+      const language = getLanguage(library.languageId);
+      return `<div class="breadcrumbs"><button type="button" data-action="stats-home">${esc(t('breadcrumbStats'))}</button><span>/</span><span>${esc(library.name)}</span></div>
+        ${heading(t('bankStatsFor', { name: library.name }).toUpperCase(), library.name, language ? language.name : '')}${guideStrip('statsGuide')}
+        <div class="stats-overview"><div class="stat-box"><span>${esc(t('totalAttempts'))}</span><strong>${totals.attempts}</strong></div><div class="stat-box"><span>${esc(t('totalCorrect'))}</span><strong>${totals.correct}</strong></div><div class="stat-box"><span>${esc(t('totalWrong'))}</span><strong>${totals.wrong}</strong></div><div class="stat-box"><span>${esc(t('overallAccuracy'))}</span><strong>${totals.accuracy}</strong></div></div>
+        <div class="stats-layout"><section class="stats-panel"><h2>${esc(t('wordBreakdown'))}</h2><p class="panel-subtitle">${esc(t('wordBreakdownHelp'))}</p>${words.length ? `<div class="word-stat-list">${wordRows}</div>` : emptyState(t('noWordsTitle'), t('noWordsText'), '語')}</section>
+        <section class="stats-panel"><h2>${esc(t('testHistory'))}</h2><p class="panel-subtitle">${esc(t('testHistoryHelp'))}</p>${sessions.length ? `<div class="session-list">${sessionRows}</div>` : `<p class="panel-subtitle">${esc(t('noSessions'))}</p>`}</section></div>`;
+    }
+    function renderStats() {
+      if (ui.statsLibraryId && !getLibrary(ui.statsLibraryId)) ui.statsLibraryId = null;
+      const top = `${heading(t('statsTitle').toUpperCase(), t('statsTitle'), t('statsSubtitle'))}${guideStrip('statsGuide')}`;
+      if (!ui.statsLibraryId) return `${top}${statsLibraryPicker()}`;
+      return `${top}${renderStatsDetails(getLibrary(ui.statsLibraryId))}`;
+    }
+    function renderGuideDialog() {
+      const entries = [
+        ['helpSetupTitle','helpSetupText'], ['helpBrowseTitle','helpBrowseText'], ['helpQuizTitle','helpQuizText'],
+        ['helpStatsTitle','helpStatsText'], ['helpDataTitle','helpDataText'], ['helpDisplayTitle','helpDisplayText']
+      ];
+      const dialog = document.getElementById('guideDialog');
+      dialog.innerHTML = `<div class="dialog-head"><div><p class="eyebrow">NAYAMI LINGO</p><h2 id="guideDialogTitle">${esc(t('guideTitle'))}</h2><p>${esc(t('guideSubtitle'))}</p></div><button class="icon-button" type="button" data-action="close-guide" aria-label="${esc(t('close'))}" title="${esc(t('close'))}">${icon('close')}</button></div><div class="dialog-body"><p class="form-note" style="margin-bottom:15px">${esc(t('guideIntro'))}</p><div class="guide-list">${entries.map(([titleKey, textKey], i) => `<article class="guide-item"><span class="guide-number">${String(i + 1).padStart(2, '0')}</span><div><h3>${esc(t(titleKey))}</h3><p>${esc(t(textKey))}</p></div></article>`).join('')}</div></div><div class="dialog-foot"><button class="button secondary" type="button" data-action="close-guide">${esc(t('close'))}</button></div>`;
+    }
+    function fitFlashcardTitles(root = document) {
+      root.querySelectorAll('.flip-face.front .flip-front-word').forEach(title => {
+        const face = title.closest('.flip-face');
+        if (!face || !title.textContent.trim()) return;
+        const label = face.querySelector('.flip-label');
+        const hint = face.querySelector('.flip-hint');
+        const faceStyle = getComputedStyle(face);
+        const verticalPadding = (parseFloat(faceStyle.paddingTop) || 0) + (parseFloat(faceStyle.paddingBottom) || 0);
+        const reserved = (label ? label.getBoundingClientRect().height : 0) +
+          (hint ? hint.getBoundingClientRect().height : 0) + 18;
+        const available = Math.max(24, face.clientHeight - verticalPadding - reserved);
+
+        // Measure the text itself, not the flex item's clientHeight: flex sizing can
+        // shrink that box and make a clipped title appear to fit when it does not.
+        title.style.maxHeight = 'none';
+        title.style.height = 'auto';
+        title.style.overflow = 'visible';
+        title.style.flex = '0 0 auto';
+        title.style.fontSize = '';
+        const baseSize = parseFloat(getComputedStyle(title).fontSize) || 32;
+        const minSize = 15;
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        let fitted = false;
+        for (let size = baseSize; size >= minSize; size -= 0.5) {
+          title.style.fontSize = `${size}px`;
+          const textRect = range.getBoundingClientRect();
+          if (textRect.height <= available + 1 && textRect.width <= title.clientWidth + 1) {
+            fitted = true;
+            break;
+          }
+        }
+        // Keep the title inside the face even when it is longer than the minimum
+        // readable size can accommodate. No content is allowed to paint over the hint.
+        title.style.maxHeight = 'none';
+        title.style.overflow = 'visible';
+        if (!fitted) title.style.fontSize = `${minSize}px`;
+      });
+    }
+    let flashcardResizeObserver = null;
+    function watchFlashcardSizes(root) {
+      if (typeof ResizeObserver !== 'undefined') {
+        if (!flashcardResizeObserver) flashcardResizeObserver = new ResizeObserver(entries => {
+          entries.forEach(entry => fitFlashcardTitles(entry.target));
+        });
+        flashcardResizeObserver.disconnect();
+        root.querySelectorAll('.flip-card').forEach(card => flashcardResizeObserver.observe(card));
+      }
+      requestAnimationFrame(() => {
+        fitFlashcardTitles(root);
+        requestAnimationFrame(() => fitFlashcardTitles(root));
+      });
+    }
+    function render() {
+      document.documentElement.dataset.theme = state.theme;
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', state.theme === 'dark' ? '#192735' : '#edf2f6');
+      document.title = state.lang === 'zh' ? 'Nayami Lingo — 词汇档案' : 'Nayami Lingo — Vocabulary Archive';
+      renderHeader();
+      renderFooter();
+      const app = document.getElementById('app');
+      if (ui.view === 'learn') app.innerHTML = renderLearn();
+      else if (ui.view === 'browse') app.innerHTML = renderBrowse();
+      else if (ui.view === 'quiz') app.innerHTML = renderQuiz();
+      else app.innerHTML = renderStats();
+      renderGuideDialog();
+      watchFlashcardSizes(app);
+    }
+    function navigate(view) {
+      if (!['learn','browse','quiz','stats'].includes(view)) return;
+      ui.view = view;
+      if (view !== 'quiz') ui.showLastResult = false;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function ask(message) { return window.confirm(message); }
+    function removeLibrary(libraryId) {
+      const library = getLibrary(libraryId);
+      if (!library) return;
+      if (!ask(t('deleteLibraryConfirm', { name: library.name }))) return;
+      const wordIds = new Set(getWords(library.id).map(w => w.id));
+      state.libraries = state.libraries.filter(item => item.id !== library.id);
+      state.words = state.words.filter(word => word.libraryId !== library.id);
+      const removeIds = new Set(state.sessions.filter(s => s.libraryId === library.id).map(s => s.id));
+      state.sessions = state.sessions.filter(s => s.libraryId !== library.id);
+      if (state.activeQuizId && removeIds.has(state.activeQuizId)) state.activeQuizId = null;
+      if (state.lastCompletedSessionId && removeIds.has(state.lastCompletedSessionId)) state.lastCompletedSessionId = null;
+      ui.flipped = new Set([...ui.flipped].filter(id => !wordIds.has(id)));
+      if (ui.learnLibraryId === library.id) ui.learnLibraryId = null;
+      if (ui.browseLibraryId === library.id) ui.browseLibraryId = null;
+      if (ui.statsLibraryId === library.id) ui.statsLibraryId = null;
+      const saved = persist(); render(); if (saved) toast(t('deleteDone'));
+    }
+    function removeWord(wordId) {
+      const word = getWord(wordId);
+      if (!word) return;
+      if (!ask(t('deleteWordConfirm', { name: word.original }))) return;
+      if (state.activeQuizId) {
+        const active = getSession(state.activeQuizId);
+        if (active && active.libraryId === word.libraryId && active.questionIds.includes(word.id)) {
+          active.status = 'abandoned'; active.finishedAt = isoNow(); state.activeQuizId = null;
+        }
+      }
+      state.words = state.words.filter(item => item.id !== word.id);
+      ui.flipped.delete(word.id);
+      const saved = persist(); render(); if (saved) toast(t('deleteDone'));
+    }
+    function removeLanguage(languageId) {
+      const language = getLanguage(languageId);
+      if (!language) return;
+      if (!ask(t('deleteLanguageConfirm', { name: language.name }))) return;
+      const libraryIds = new Set(getLibraries(language.id).map(lib => lib.id));
+      const wordIds = new Set(state.words.filter(w => libraryIds.has(w.libraryId)).map(w => w.id));
+      const sessionIds = new Set(state.sessions.filter(s => libraryIds.has(s.libraryId)).map(s => s.id));
+      state.languages = state.languages.filter(item => item.id !== language.id);
+      state.libraries = state.libraries.filter(item => !libraryIds.has(item.id));
+      state.words = state.words.filter(item => !libraryIds.has(item.libraryId));
+      state.sessions = state.sessions.filter(item => !sessionIds.has(item.id));
+      if (state.activeQuizId && sessionIds.has(state.activeQuizId)) state.activeQuizId = null;
+      if (state.lastCompletedSessionId && sessionIds.has(state.lastCompletedSessionId)) state.lastCompletedSessionId = null;
+      ui.flipped = new Set([...ui.flipped].filter(id => !wordIds.has(id)));
+      if (ui.learnLanguageId === language.id) { ui.learnLanguageId = null; ui.learnLibraryId = null; }
+      if (ui.browseLanguageId === language.id) { ui.browseLanguageId = null; ui.browseLibraryId = null; }
+      if (ui.statsLibraryId && libraryIds.has(ui.statsLibraryId)) ui.statsLibraryId = null;
+      const saved = persist(); render(); if (saved) toast(t('deleteDone'));
+    }
+    function createQuiz(libraryId) {
+      const library = getLibrary(libraryId);
+      if (!library) return;
+      const words = getWords(library.id);
+      if (words.length < 4) { toast(t('needFourWords')); return; }
+      const modeValue = document.getElementById('quizMode')?.value || 'standard';
+      const mode = ['standard', 'all', 'custom', 'review'].includes(modeValue) ? modeValue : 'standard';
+      const reviewIds = mode === 'review' ? latestWrongWordIds(library.id) : [];
+      const requestedCount = mode === 'review' ? reviewIds.length : mode === 'all' ? words.length : mode === 'custom'
+        ? Number(document.getElementById('quizCustomCount')?.value)
+        : Math.min(20, words.length);
+      if (mode === 'review' && !reviewIds.length) { toast(t('noReviewWords')); return; }
+      if (mode === 'custom' && (!Number.isInteger(requestedCount) || requestedCount < 1 || requestedCount > words.length)) { toast(t('customCountInvalid')); return; }
+      if (state.activeQuizId) {
+        const active = getSession(state.activeQuizId);
+        if (active && !ask(t('abandonConfirm'))) return;
+        if (active) { active.status = 'abandoned'; active.finishedAt = isoNow(); }
+        state.activeQuizId = null;
+      }
+      const selected = mode === 'review' ? shuffle(reviewIds.map(getWord).filter(Boolean)) : shuffle(words).slice(0, Math.min(requestedCount, words.length));
+      const session = {
+        id: uid(), libraryId: library.id, bankNameSnapshot: library.name, startedAt: isoNow(), finishedAt: null,
+        status: 'inProgress', mode, questionIds: selected.map(w => w.id), index: 0, attempts: [], optionIds: [], selectedId: null
+      };
+      session.optionIds = shuffle([selected[0].id, ...shuffle(words.filter(w => w.id !== selected[0].id)).slice(0, 3).map(w => w.id)]);
+      state.sessions.push(session);
+      state.activeQuizId = session.id;
+      state.lastCompletedSessionId = null;
+      ui.showLastResult = false;
+      const saved = persist(); render(); if (saved) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function submitAnswer(wordId) {
+      const session = state.activeQuizId ? getSession(state.activeQuizId) : null;
+      if (!session || session.status !== 'inProgress' || session.selectedId) return;
+      const targetId = session.questionIds[session.index];
+      if (!session.optionIds.includes(wordId)) return;
+      const target = getWord(targetId);
+      const selected = getWord(wordId);
+      session.selectedId = wordId;
+      session.attempts.push({
+        questionIndex: session.index,
+        wordId: targetId,
+        wordSnapshot: target ? target.original : '',
+        selectedWordId: wordId,
+        selectedSnapshot: selected ? (selected.translation || selected.reading || selected.original) : '',
+        correct: wordId === targetId,
+        answeredAt: isoNow()
+      });
+      persist(); render();
+    }
+    function advanceQuiz() {
+      const session = state.activeQuizId ? getSession(state.activeQuizId) : null;
+      if (!session || !session.selectedId || session.index >= session.questionIds.length - 1) return;
+      session.index += 1;
+      session.selectedId = null;
+      const targetId = session.questionIds[session.index];
+      const words = getWords(session.libraryId);
+      if (!words.some(w => w.id === targetId)) {
+        session.status = 'abandoned'; session.finishedAt = isoNow(); state.activeQuizId = null;
+        persist(); render(); return;
+      }
+      session.optionIds = shuffle([targetId, ...shuffle(words.filter(w => w.id !== targetId)).slice(0, 3).map(w => w.id)]);
+      persist(); render();
+    }
+    function finishQuiz(early = false) {
+      const session = state.activeQuizId ? getSession(state.activeQuizId) : null;
+      if (!session || session.status !== 'inProgress') return;
+      const total = session.questionIds.length;
+      const answeredIndexes = new Set((session.attempts || []).map(a => a.questionIndex));
+      const unanswered = [];
+      for (let i = 0; i < total; i += 1) {
+        if (!answeredIndexes.has(i)) unanswered.push(i);
+      }
+      if (!early && (unanswered.length || !session.selectedId || session.index < total - 1)) return;
+      if (early && unanswered.length && !ask(t('earlyFinishConfirm'))) return;
+      for (const questionIndex of unanswered) {
+        const wordId = session.questionIds[questionIndex];
+        const word = getWord(wordId);
+        session.attempts.push({
+          questionIndex,
+          wordId,
+          wordSnapshot: word ? word.original : '',
+          selectedWordId: '',
+          selectedSnapshot: t('unanswered'),
+          correct: false,
+          answeredAt: isoNow()
+        });
+      }
+      session.attempts.sort((a, b) => a.questionIndex - b.questionIndex);
+      session.status = 'completed'; session.finishedAt = isoNow();
+      state.activeQuizId = null;
+      state.lastCompletedSessionId = session.id;
+      ui.showLastResult = true;
+      const saved = persist(); render(); if (saved) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function deleteSession(sessionId) {
+      const session = getSession(sessionId);
+      if (!session || !ask(t('deleteSessionConfirm'))) return;
+      state.sessions = state.sessions.filter(item => item.id !== session.id);
+      if (state.activeQuizId === session.id) state.activeQuizId = null;
+      if (state.lastCompletedSessionId === session.id) state.lastCompletedSessionId = null;
+      const saved = persist(); render(); if (saved) toast(t('deleteDone'));
+    }
+    function exportData() {
+      const payload = {
+        format: 'nayami-lingo-backup', schema: 1, exportedAt: isoNow(),
+        data: {
+          languages: state.languages, libraries: state.libraries, words: state.words, sessions: state.sessions,
+          activeQuizId: state.activeQuizId, lastCompletedSessionId: state.lastCompletedSessionId
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const date = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = (state.lang === 'zh' ? 'Nayami-Lingo-备份-' : 'Nayami-Lingo-backup-') + date + '.json';
+      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+      toast(t('exportDone'));
+    }
+    function cleanString(value, max = 1200) { return typeof value === 'string' ? value.slice(0, max) : ''; }
+    function sanitizeBackupData(raw) {
+      if (!raw || typeof raw !== 'object' || !Array.isArray(raw.languages) || !Array.isArray(raw.libraries) || !Array.isArray(raw.words) || !Array.isArray(raw.sessions)) return null;
+      if ([raw.languages, raw.libraries, raw.words, raw.sessions].some(arr => arr.length > 12000)) return null;
+      const languages = [];
+      const seenLang = new Set();
+      for (const item of raw.languages) {
+        if (!item || typeof item.id !== 'string' || !item.id.trim() || typeof item.name !== 'string' || !item.name.trim()) continue;
+        const id = item.id.slice(0, 100);
+        if (seenLang.has(id)) continue;
+        seenLang.add(id); languages.push({ id, name: cleanString(item.name.trim(), 48), createdAt: cleanString(item.createdAt, 40) });
+      }
+      const libraries = [];
+      const seenLib = new Set();
+      for (const item of raw.libraries) {
+        if (!item || typeof item.id !== 'string' || !item.id.trim() || typeof item.name !== 'string' || !item.name.trim() || typeof item.languageId !== 'string' || !seenLang.has(item.languageId)) continue;
+        const id = item.id.slice(0, 100);
+        if (seenLib.has(id)) continue;
+        seenLib.add(id); libraries.push({ id, languageId: item.languageId, name: cleanString(item.name.trim(), 64), createdAt: cleanString(item.createdAt, 40) });
+      }
+      const words = [];
+      const seenWord = new Set();
+      for (const item of raw.words) {
+        if (!item || typeof item.id !== 'string' || !item.id.trim() || typeof item.libraryId !== 'string' || !seenLib.has(item.libraryId)) continue;
+        const id = item.id.slice(0, 100);
+        if (seenWord.has(id)) continue;
+        const original = cleanString(item.original, 2000).trim();
+        const explanation = cleanString(item.explanation, 1200).trim();
+        const translation = cleanString(item.translation, 180).trim();
+        const reading = cleanString(item.reading, 180).trim();
+        if (!original || (!translation && !reading)) continue;
+        seenWord.add(id); words.push({ id, libraryId: item.libraryId, original, translation, reading, explanation, createdAt: cleanString(item.createdAt, 40) });
+      }
+      const wordById = new Map(words.map(word => [word.id, word]));
+      const sessions = [];
+      const seenSession = new Set();
+      for (const item of raw.sessions) {
+        if (!item || typeof item.id !== 'string' || !item.id.trim() || !seenLib.has(item.libraryId) || seenSession.has(item.id)) continue;
+        const sessionId = item.id.slice(0, 100);
+        if (seenSession.has(sessionId)) continue;
+        const questionIds = Array.isArray(item.questionIds)
+          ? Array.from(new Set(item.questionIds.filter(id => typeof id === 'string' && id.length > 0).slice(0, 500).map(id => id.slice(0, 100))))
+          : [];
+        // Historical question IDs may refer to entries deleted after the quiz; if an entry
+        // still exists, however, it must belong to this session's bank.
+        const validQuestionIds = questionIds.filter(id => !wordById.has(id) || wordById.get(id).libraryId === item.libraryId);
+        const rawOptions = Array.isArray(item.optionIds) ? item.optionIds : [];
+        const options = Array.from(new Set(rawOptions.filter(id => typeof id === 'string').map(id => id.slice(0, 100)).filter(id => wordById.has(id) && wordById.get(id).libraryId === item.libraryId))).slice(0, 4);
+        const index = Math.max(0, Math.min(validQuestionIds.length ? validQuestionIds.length - 1 : 0, Math.floor(Number(item.index) || 0)));
+        const selectedId = typeof item.selectedId === 'string' && options.includes(item.selectedId) ? item.selectedId : null;
+        const attempts = [];
+        const seenAttemptIndexes = new Set();
+        if (Array.isArray(item.attempts)) {
+          for (const a of item.attempts.slice(0, 500)) {
+            if (!a || typeof a.wordId !== 'string' || typeof a.correct !== 'boolean') continue;
+            const attemptWordId = a.wordId.slice(0, 100);
+            const qi = Number(a.questionIndex);
+            if (!Number.isInteger(qi) || qi < 0 || qi >= validQuestionIds.length || validQuestionIds[qi] !== attemptWordId || seenAttemptIndexes.has(qi)) continue;
+            const referencedWord = wordById.get(attemptWordId);
+            if (referencedWord && referencedWord.libraryId !== item.libraryId) continue;
+            const selectedWordId = typeof a.selectedWordId === 'string' ? a.selectedWordId.slice(0, 100) : '';
+            const selectedWord = selectedWordId ? wordById.get(selectedWordId) : null;
+            if (selectedWord && selectedWord.libraryId !== item.libraryId) continue;
+            if (selectedWordId ? ((selectedWordId === attemptWordId) !== a.correct) : a.correct) continue;
+            seenAttemptIndexes.add(qi);
+            attempts.push({
+              questionIndex: qi, wordId: attemptWordId, wordSnapshot: cleanString(a.wordSnapshot, 120),
+              selectedWordId, selectedSnapshot: cleanString(a.selectedSnapshot, 180), correct: a.correct,
+              answeredAt: cleanString(a.answeredAt, 40)
+            });
+          }
+        }
+        const mode = ['standard', 'spm', 'custom', 'review'].includes(item.mode) ? item.mode : 'standard';
+        let status = ['completed', 'abandoned', 'inProgress'].includes(item.status) ? item.status : 'abandoned';
+        // Only resumable sessions need all live question/options to exist and remain internally consistent.
+        if (status === 'inProgress') {
+          const targetId = validQuestionIds[index];
+          const resumable = validQuestionIds.length >= 1 && options.length === 4 && !!targetId && options.includes(targetId)
+            && attempts.every(a => a.questionIndex < index || a.questionIndex === index && !!selectedId);
+          if (!resumable) status = 'abandoned';
+        }
+        seenSession.add(sessionId);
+        sessions.push({
+          id: sessionId, libraryId: item.libraryId, bankNameSnapshot: cleanString(item.bankNameSnapshot, 64),
+          startedAt: cleanString(item.startedAt, 40), finishedAt: cleanString(item.finishedAt, 40), status, mode,
+          questionIds: validQuestionIds, index, attempts, optionIds: options, selectedId: status === 'inProgress' ? selectedId : null
+        });
+      }
+      const activeCandidate = typeof raw.activeQuizId === 'string'
+        ? sessions.find(session => session.id === raw.activeQuizId.slice(0, 100) && session.status === 'inProgress')
+        : null;
+      return {
+        languages, libraries, words, sessions,
+        activeQuizId: activeCandidate ? activeCandidate.id : null,
+        lastCompletedSessionId: typeof raw.lastCompletedSessionId === 'string' && sessions.some(s => s.id === raw.lastCompletedSessionId.slice(0, 100) && (s.status === 'completed' || s.status === 'abandoned')) ? raw.lastCompletedSessionId.slice(0, 100) : null
+      };
+    }
+    async function importFile(file) {
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) { toast(t('importTooLarge')); return; }
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || parsed.format !== 'nayami-lingo-backup' || !parsed.data) { toast(t('invalidBackup')); return; }
+        const clean = sanitizeBackupData(parsed.data);
+        if (!clean) { toast(t('invalidLanguageData')); return; }
+        if (!ask(t('importPrompt'))) return;
+        state.languages = clean.languages;
+        state.libraries = clean.libraries;
+        state.words = clean.words;
+        state.sessions = clean.sessions;
+        state.activeQuizId = clean.activeQuizId;
+        state.lastCompletedSessionId = clean.lastCompletedSessionId;
+        ui.learnLanguageId = null; ui.learnLibraryId = null;
+        ui.browseLanguageId = null; ui.browseLibraryId = null; ui.statsLibraryId = null;
+        ui.forms = { language: false, library: false, word: false }; ui.flipped.clear(); ui.showLastResult = false;
+        if (persist()) { render(); toast(t('importDone')); } else { render(); }
+      } catch (_) { toast(t('invalidBackup')); }
+      finally { const input = document.getElementById('importFile'); if (input) input.value = ''; }
+    }
+    async function importBankFile(file) {
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) { toast(t('importTooLarge')); return; }
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || parsed.format !== 'nayami-lingo-backup' || !parsed.data) { toast(t('invalidBackup')); return; }
+        const clean = sanitizeBackupData(parsed.data);
+        if (!clean) { toast(t('invalidLanguageData')); return; }
+        if (!clean.libraries.length || !clean.words.length) { toast(t('importBankEmpty')); return; }
+        if (!ask(t('importBankPrompt', { banks: clean.libraries.length, words: clean.words.length }))) return;
+
+        // Stage the merge separately so a failed localStorage write cannot leave a partial import.
+        const before = state;
+        const merged = { ...state, languages: [...state.languages], libraries: [...state.libraries], words: [...state.words] };
+        const normalizeName = value => String(value || '').trim().toLocaleLowerCase();
+        const languageMap = new Map();
+        for (const sourceLanguage of clean.languages) {
+          const match = merged.languages.find(existing => normalizeName(existing.name) === normalizeName(sourceLanguage.name));
+          if (match) languageMap.set(sourceLanguage.id, match.id);
+          else {
+            const newId = uid();
+            merged.languages.push({ id: newId, name: sourceLanguage.name, createdAt: isoNow() });
+            languageMap.set(sourceLanguage.id, newId);
+          }
+        }
+        const libraryMap = new Map();
+        for (const sourceLibrary of clean.libraries) {
+          const targetLanguageId = languageMap.get(sourceLibrary.languageId);
+          if (!targetLanguageId) continue;
+          const newId = uid();
+          merged.libraries.push({ id: newId, languageId: targetLanguageId, name: sourceLibrary.name, createdAt: isoNow() });
+          libraryMap.set(sourceLibrary.id, newId);
+        }
+        let addedWords = 0;
+        for (const sourceWord of clean.words) {
+          const targetLibraryId = libraryMap.get(sourceWord.libraryId);
+          if (!targetLibraryId) continue;
+          merged.words.push({ id: uid(), libraryId: targetLibraryId, original: sourceWord.original, translation: sourceWord.translation, reading: sourceWord.reading, explanation: sourceWord.explanation, createdAt: isoNow() });
+          addedWords += 1;
+        }
+        if (!libraryMap.size || !addedWords) { toast(t('importBankEmpty')); return; }
+        state = merged;
+        if (!persist()) { state = before; render(); return; }
+        ui.learnLanguageId = null; ui.learnLibraryId = null;
+        ui.browseLanguageId = null; ui.browseLibraryId = null; ui.statsLibraryId = null;
+        ui.forms = { language: false, library: false, word: false };
+        ui.flipped.clear(); ui.showLastResult = false;
+        render();
+        toast(t('importBankDone', { banks: libraryMap.size, words: addedWords }));
+      } catch (_) { toast(t('invalidBackup')); }
+      finally { const input = document.getElementById('importBankFile'); if (input) input.value = ''; }
+    }
+
+    function openGuide() {
+      const dialog = document.getElementById('guideDialog');
+      renderGuideDialog();
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    }
+    function closeGuide() {
+      const dialog = document.getElementById('guideDialog');
+      if (typeof dialog.close === 'function' && dialog.open) dialog.close(); else dialog.removeAttribute('open');
+    }
+    function setFocus(selector) { setTimeout(() => { const node = document.querySelector(selector); if (node) node.focus(); }, 0); }
+    function renderEditDialog() {
+      const dialog = document.getElementById('editDialog');
+      const edit = ui.editing;
+      if (!edit) { dialog.innerHTML = ''; return; }
+      const record = edit.type === 'language' ? getLanguage(edit.id) : edit.type === 'library' ? getLibrary(edit.id) : getWord(edit.id);
+      if (!record) { ui.editing = null; dialog.innerHTML = ''; return; }
+      const titleKey = edit.type === 'language' ? 'editLanguage' : edit.type === 'library' ? 'editLibrary' : 'editWord';
+      let fields = '';
+      if (edit.type === 'language') {
+        fields = `<div class="field"><label for="editName">${esc(t('languageNameLabel'))}</label><input id="editName" name="name" maxlength="48" value="${esc(record.name)}" required autocomplete="off"></div>`;
+      } else if (edit.type === 'library') {
+        fields = `<div class="field"><label for="editName">${esc(t('libraryNameLabel'))}</label><input id="editName" name="name" maxlength="64" value="${esc(record.name)}" required autocomplete="off"></div>`;
+      } else {
+        fields = `<div class="form-grid"><div class="field"><label for="editOriginal">${esc(t('originalLabel'))}</label><textarea id="editOriginal" name="original" maxlength="2000" required autocomplete="off">${esc(record.original)}</textarea></div><div class="field"><label for="editTranslation">${esc(t('translationLabel'))}<span class="optional">${esc(t('translationOptional'))}</span></label><input id="editTranslation" name="translation" maxlength="180" value="${esc(record.translation || '')}" autocomplete="off"></div><div class="field"><label for="editReading">${esc(t('readingLabel'))}<span class="optional">${esc(t('translationOptional'))}</span></label><input id="editReading" name="reading" maxlength="180" value="${esc(record.reading || '')}" autocomplete="off"></div><div class="field full"><label for="editExplanation">${esc(t('explanationLabel'))}<span class="optional">${esc(t('translationOptional'))}</span></label><textarea id="editExplanation" name="explanation" maxlength="1200">${esc(record.explanation || '')}</textarea></div></div>`;
+      }
+      dialog.innerHTML = `<div class="dialog-head"><div><p class="eyebrow">NAYAMI LINGO</p><h2 id="editDialogTitle">${esc(t(titleKey))}</h2><p>${esc(t('editDialogHint'))}</p></div><button class="icon-button" type="button" data-action="close-edit" aria-label="${esc(t('close'))}" title="${esc(t('close'))}">${icon('close')}</button></div><form class="edit-dialog-form" data-form="edit" data-type="${esc(edit.type)}" data-id="${esc(edit.id)}"><div class="dialog-body"><div class="form-grid">${fields}</div>${edit.type === 'word' ? `<p class="form-note" style="margin-top:13px">${esc(t('entryRule'))}</p>` : ''}</div><div class="dialog-foot"><button class="button secondary" type="button" data-action="close-edit">${esc(t('cancel'))}</button><button class="button" type="submit">${icon('check')}${esc(t('saveChanges'))}</button></div></form>`;
+    }
+    function openEditDialog(type, id) {
+      const exists = type === 'language' ? getLanguage(id) : type === 'library' ? getLibrary(id) : getWord(id);
+      if (!exists) return;
+      ui.editing = { type, id };
+      renderEditDialog();
+      const dialog = document.getElementById('editDialog');
+      if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
+      else dialog.setAttribute('open', '');
+      setFocus(type === 'word' ? '#editOriginal' : '#editName');
+    }
+    function closeEditDialog() {
+      ui.editing = null;
+      const dialog = document.getElementById('editDialog');
+      if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+      else dialog.removeAttribute('open');
+      dialog.innerHTML = '';
+    }
+
+    document.addEventListener('click', event => {
+      const control = event.target.closest('[data-action]');
+      if (!control) return;
+      const action = control.dataset.action;
+      const id = control.dataset.id;
+      if (action === 'navigate') navigate(control.dataset.view);
+      else if (action === 'set-language') { const next = control.dataset.language === 'en' ? 'en' : 'zh'; if (state.lang !== next) { state.lang = next; const saved = persist(); render(); if (saved) toast(t('switchedLanguage')); } }
+      else if (action === 'toggle-theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; const saved = persist(); render(); if (saved) toast(t('switchedTheme')); }
+      else if (action === 'export') exportData();
+      else if (action === 'trigger-import') document.getElementById('importFile').click();
+      else if (action === 'trigger-import-bank') document.getElementById('importBankFile').click();
+      else if (action === 'open-guide') openGuide();
+      else if (action === 'close-guide') closeGuide();
+      else if (action === 'toggle-language-form') { ui.forms.language = !ui.forms.language; render(); if (ui.forms.language) setFocus('#languageName'); }
+      else if (action === 'cancel-language-form') { ui.forms.language = false; render(); }
+      else if (action === 'toggle-library-form') { ui.forms.library = !ui.forms.library; render(); if (ui.forms.library) setFocus('#libraryName'); }
+      else if (action === 'cancel-library-form') { ui.forms.library = false; render(); }
+      else if (action === 'toggle-word-form') { ui.forms.word = !ui.forms.word; render(); if (ui.forms.word) setFocus('#wordOriginal'); }
+      else if (action === 'cancel-word-form') { ui.forms.word = false; render(); }
+      else if (action === 'open-language') { ui.learnLanguageId = id; ui.learnLibraryId = null; ui.forms.library = false; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+      else if (action === 'learn-home') { ui.learnLanguageId = null; ui.learnLibraryId = null; render(); }
+      else if (action === 'learn-back-language') { ui.learnLibraryId = null; ui.forms.word = false; render(); }
+      else if (action === 'open-library') { ui.learnLibraryId = id; ui.forms.word = false; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+      else if (action === 'delete-language') removeLanguage(id);
+      else if (action === 'delete-library') removeLibrary(id);
+      else if (action === 'delete-word') removeWord(id);
+      else if (action === 'browse-language') { ui.browseLanguageId = id; ui.browseLibraryId = null; render(); }
+      else if (action === 'back-browse-languages') { ui.browseLanguageId = null; ui.browseLibraryId = null; render(); }
+      else if (action === 'back-browse-banks') { ui.browseLibraryId = null; render(); }
+      else if (action === 'browse-library') { ui.browseLibraryId = id; render(); }
+      else if (action === 'flip-card') {
+        const flipped = !ui.flipped.has(id);
+        if (flipped) ui.flipped.add(id); else ui.flipped.delete(id);
+        const inner = control.querySelector('.flip-card-inner');
+        const front = control.querySelector('.flip-face.front');
+        const back = control.querySelector('.flip-face.back');
+        if (inner) inner.classList.toggle('is-flipped', flipped);
+        if (front) front.setAttribute('aria-hidden', flipped ? 'true' : 'false');
+        if (back) back.setAttribute('aria-hidden', flipped ? 'false' : 'true');
+        control.setAttribute('aria-pressed', String(flipped));
+        const word = getWord(id);
+        control.setAttribute('aria-label', `${word ? word.original : ''} — ${t(flipped ? 'cardBack' : 'cardFront')}. ${t('flipHint')}`);
+      }
+      else if (action === 'start-quiz') createQuiz(id);
+      else if (action === 'answer-quiz') submitAnswer(id);
+      else if (action === 'next-question') advanceQuiz();
+      else if (action === 'finish-quiz') finishQuiz(false);
+      else if (action === 'early-finish-quiz') finishQuiz(true);
+      else if (action === 'abandon-quiz') {
+        const session = state.activeQuizId ? getSession(state.activeQuizId) : null;
+        if (session && ask(t('abandonConfirm'))) { session.status = 'abandoned'; session.finishedAt = isoNow(); state.activeQuizId = null; const saved = persist(); render(); if (saved) toast(t('saveSuccess')); }
+      }
+      else if (action === 'show-quiz-picker') { ui.showLastResult = false; render(); }
+      else if (action === 'select-stats-library') { ui.statsLibraryId = id; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+      else if (action === 'stats-home') { ui.statsLibraryId = null; render(); }
+      else if (action === 'delete-session') deleteSession(id);
+      else if (action === 'view-quiz-stats') { ui.statsLibraryId = id; navigate('stats'); }
+    });
+
+    document.addEventListener('submit', event => {
+      const form = event.target.closest('form[data-form]');
+      if (!form) return;
+      event.preventDefault();
+      const values = new FormData(form);
+      if (form.dataset.form === 'language') {
+        const name = String(values.get('name') || '').trim();
+        if (!name) { toast(t('emptyName')); return; }
+        state.languages.push({ id: uid(), name: name.slice(0, 48), createdAt: isoNow() });
+        ui.forms.language = false; const saved = persist(); render(); if (saved) toast(t('languageAdded'));
+      } else if (form.dataset.form === 'library') {
+        const name = String(values.get('name') || '').trim();
+        if (!name) { toast(t('emptyName')); return; }
+        if (!ui.learnLanguageId || !getLanguage(ui.learnLanguageId)) return;
+        state.libraries.push({ id: uid(), languageId: ui.learnLanguageId, name: name.slice(0, 64), createdAt: isoNow() });
+        ui.forms.library = false; const saved = persist(); render(); if (saved) toast(t('libraryAdded'));
+      } else if (form.dataset.form === 'word') {
+        const original = String(values.get('original') || '').trim();
+        const translation = String(values.get('translation') || '').trim();
+        const reading = String(values.get('reading') || '').trim();
+        const explanation = String(values.get('explanation') || '').trim();
+        if (!original) { toast(t('emptyName')); return; }
+        if (!translation && !reading) { toast(t('needGloss')); return; }
+        if (!ui.learnLibraryId || !getLibrary(ui.learnLibraryId)) return;
+        state.words.push({ id: uid(), libraryId: ui.learnLibraryId, original: original.slice(0, 2000), translation: translation.slice(0, 180), reading: reading.slice(0, 180), explanation: explanation.slice(0, 1200), createdAt: isoNow() });
+        ui.forms.word = false; const saved = persist(); render(); if (saved) toast(t('wordAdded'));
+      }
+    });
+    document.getElementById('importFile').addEventListener('change', event => {
+      const file = event.target.files && event.target.files[0];
+      if (file) importFile(file);
+    });
+    document.getElementById('importBankFile').addEventListener('change', event => {
+      const file = event.target.files && event.target.files[0];
+      if (file) importBankFile(file);
+    });
+    document.getElementById('guideDialog').addEventListener('click', event => {
+      if (event.target === event.currentTarget) closeGuide();
+    });
+    document.addEventListener('click', event => {
+      const control = event.target.closest('[data-action]');
+      if (!control) return;
+      const action = control.dataset.action;
+      const id = control.dataset.id;
+      if (action === 'edit-language') openEditDialog('language', id);
+      else if (action === 'edit-library') openEditDialog('library', id);
+      else if (action === 'edit-word') openEditDialog('word', id);
+      else if (action === 'close-edit') closeEditDialog();
+    });
+    document.getElementById('editDialog').addEventListener('click', event => {
+      if (event.target === event.currentTarget) closeEditDialog();
+    });
+    document.getElementById('editDialog').addEventListener('close', () => { if (ui.editing) ui.editing = null; });
+    document.addEventListener('submit', event => {
+      const form = event.target.closest('form[data-form="edit"]');
+      if (!form) return;
+      event.preventDefault();
+      const type = form.dataset.type;
+      const id = form.dataset.id;
+      const values = new FormData(form);
+      const record = type === 'language' ? getLanguage(id) : type === 'library' ? getLibrary(id) : getWord(id);
+      if (!record) { closeEditDialog(); return; }
+      if (type === 'language' || type === 'library') {
+        const name = String(values.get('name') || '').trim();
+        if (!name) { toast(t('emptyName')); return; }
+        record.name = name.slice(0, type === 'language' ? 48 : 64);
+        if (type === 'library') {
+          for (const session of state.sessions) if (session.libraryId === id) session.bankNameSnapshot = record.name;
+        }
+      } else if (type === 'word') {
+        const original = String(values.get('original') || '').trim();
+        const translation = String(values.get('translation') || '').trim();
+        const reading = String(values.get('reading') || '').trim();
+        const explanation = String(values.get('explanation') || '').trim();
+        if (!original) { toast(t('emptyName')); return; }
+        if (!translation && !reading) { toast(t('needGloss')); return; }
+        record.original = original.slice(0, 2000);
+        record.translation = translation.slice(0, 180);
+        record.reading = reading.slice(0, 180);
+        record.explanation = explanation.slice(0, 1200);
+      } else return;
+      ui.editing = null;
+      const saved = persist();
+      closeEditDialog();
+      render();
+      if (saved) toast(t('editSuccess'));
+    });
+
+    window.addEventListener('resize', () => fitFlashcardTitles(document), { passive: true });
+    render();
+  })();
+  </script>
+</body>
+</html>
