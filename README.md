@@ -39,3 +39,7 @@
 ## License / 许可证
 
 MIT © Akane_Asaori
+
+## Disclaimer / 免责声明
+
+Nayami Lingo is an independent project and is not affiliated with, endorsed by, or related to any existing language learning platforms.
